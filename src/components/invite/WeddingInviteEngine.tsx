@@ -4,14 +4,18 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import type { GuestInviteData, InviteLanguage, WeddingCardData } from "@/lib/types";
 import { downloadEventIcs } from "@/lib/ics";
+import { getThemeById } from "@/lib/themes";
 import { validateGoogleMapsUrl } from "@/lib/validation";
 import {
   CornerOrnament,
   DiyaMotif,
   GoldDivider,
-  KalashMotif,
-  MarigoldPetalSvg,
+  ThemeMotif,
+  ThemeParticleSvg,
 } from "@/components/skin/HinduMotifs";
+import { GateOpener } from "@/components/invite/openers/GateOpener";
+import { CurtainOpener } from "@/components/invite/openers/CurtainOpener";
+import { LotusBloomOpener } from "@/components/invite/openers/LotusBloomOpener";
 
 interface WeddingInviteEngineProps {
   card: WeddingCardData;
@@ -86,6 +90,7 @@ export function WeddingInviteEngine({
   contained = false,
   onRsvp,
 }: WeddingInviteEngineProps) {
+  const theme = useMemo(() => getThemeById(card.theme_id), [card.theme_id]);
   const [lang, setLang] = useState<InviteLanguage>(card.language || "hi");
   const [opened, setOpened] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -96,9 +101,6 @@ export function WeddingInviteEngine({
     guest.rsvp ? "saved" : "idle"
   );
 
-  const gateLeftRef = useRef<HTMLDivElement>(null);
-  const gateRightRef = useRef<HTMLDivElement>(null);
-  const sealRef = useRef<HTMLButtonElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const revealItemsRef = useRef<HTMLDivElement>(null);
 
@@ -119,49 +121,13 @@ export function WeddingInviteEngine({
 
   const coupleTitle = useMemo(() => `${card.groom} & ${card.bride}`, [card.groom, card.bride]);
 
-  const handleOpen = () => {
-    if (opened) return;
-    if (reducedMotion) {
-      setOpened(true);
-      return;
-    }
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setOpened(true);
-      },
-    });
-
-    tl.to(sealRef.current, {
-      scale: 0.75,
-      opacity: 0,
-      duration: 0.3,
-      ease: "power2.in",
-    })
-      .to(
-        gateLeftRef.current,
-        {
-          xPercent: -102,
-          duration: 0.85,
-          ease: "power3.inOut",
-        },
-        "-=0.1"
-      )
-      .to(
-        gateRightRef.current,
-        {
-          xPercent: 102,
-          duration: 0.85,
-          ease: "power3.inOut",
-        },
-        "<"
-      )
-      .fromTo(
-        cardRef.current,
-        { opacity: 0, y: 18, scale: 0.98 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power2.out" },
-        "-=0.4"
-      );
+  const handleRevealTimeline = (tl: gsap.core.Timeline) => {
+    tl.fromTo(
+      cardRef.current,
+      { opacity: 0, y: 18, scale: 0.98 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power2.out" },
+      "-=0.4"
+    );
 
     if (revealItemsRef.current) {
       const children = revealItemsRef.current.querySelectorAll("[data-reveal]");
@@ -189,6 +155,32 @@ export function WeddingInviteEngine({
 
   const overlayPos = contained ? "absolute inset-0" : "fixed inset-0";
 
+  const themeCssVars = {
+    "--skin-bg-deep": theme.palette.bgDeep,
+    "--skin-bg-deep-dark": theme.palette.bgDeepDark,
+    "--skin-bg-surface": theme.palette.bgSurface,
+    "--skin-bg-card": theme.palette.bgCard,
+    "--skin-accent-gold": theme.palette.accent,
+    "--skin-accent-gold-light": theme.palette.accentLight,
+    "--skin-text-dark": theme.palette.textDark,
+    "--skin-text-muted": theme.palette.textMuted,
+    "--skin-border-gold": theme.palette.border,
+    "--font-heading": theme.fonts.heading,
+    "--font-body": theme.fonts.body,
+    backgroundColor: "var(--skin-bg-deep)",
+  } as React.CSSProperties;
+
+  const openerProps = {
+    blessing: t.blessing,
+    tapPrompt: t.tapPrompt,
+    tapSub: t.tapSub,
+    motif: theme.motif,
+    overlayPos,
+    reducedMotion,
+    onReveal: handleRevealTimeline,
+    onComplete: () => setOpened(true),
+  };
+
   return (
     <div
       className={`relative ${
@@ -200,9 +192,9 @@ export function WeddingInviteEngine({
             ? "min-h-screen"
             : "h-screen overflow-hidden"
       } w-full overflow-x-hidden flex flex-col items-center justify-center px-3 py-6 sm:py-10`}
-      style={{ backgroundColor: "var(--skin-bg-deep)" }}
+      style={themeCssVars}
     >
-      {/* Falling marigold petals after opening (hidden if prefers-reduced-motion) */}
+      {/* Falling particles after opening (hidden if prefers-reduced-motion) */}
       {opened && !reducedMotion && (
         <div
           className={`pointer-events-none ${overlayPos} overflow-hidden z-20`}
@@ -222,7 +214,10 @@ export function WeddingInviteEngine({
                 } as React.CSSProperties
               }
             >
-              <MarigoldPetalSvg color={p.color} />
+              <ThemeParticleSvg
+                type={theme.particles}
+                color={theme.particles === "marigold" ? p.color : theme.palette.accentLight}
+              />
             </div>
           ))}
         </div>
@@ -240,76 +235,12 @@ export function WeddingInviteEngine({
         </div>
       )}
 
-      {/* Ornate Gate Overlay (Stage 1 & 2) */}
-      {!opened && (
-        <div className={`${overlayPos} z-30 flex items-center justify-center overflow-hidden`}>
-          {/* Left Gate Door */}
-          <div
-            ref={gateLeftRef}
-            className="absolute inset-y-0 left-0 w-1/2 border-r-2 flex items-center justify-end pr-4 sm:pr-8"
-            style={{
-              backgroundColor: "var(--skin-bg-deep)",
-              borderColor: "var(--skin-accent-gold)",
-              backgroundImage:
-                "radial-gradient(circle at 30% 40%, rgba(212,162,76,0.12), transparent 65%)",
-            }}
-          >
-            <div className="h-[88%] w-[88%] border border-[var(--skin-accent-gold)]/45 rounded-l-2xl relative flex items-center justify-center">
-              <CornerOrnament className="w-8 h-8 absolute top-3 left-3" />
-              <CornerOrnament className="w-8 h-8 absolute bottom-3 left-3 -rotate-90" />
-            </div>
-          </div>
+      {/* Selected Theme Opener */}
+      {!opened && theme.opener === "Gate" && <GateOpener {...openerProps} />}
+      {!opened && theme.opener === "Curtain" && <CurtainOpener {...openerProps} />}
+      {!opened && theme.opener === "LotusBloom" && <LotusBloomOpener {...openerProps} />}
 
-          {/* Right Gate Door */}
-          <div
-            ref={gateRightRef}
-            className="absolute inset-y-0 right-0 w-1/2 border-l-2 flex items-center justify-start pl-4 sm:pl-8"
-            style={{
-              backgroundColor: "var(--skin-bg-deep)",
-              borderColor: "var(--skin-accent-gold)",
-              backgroundImage:
-                "radial-gradient(circle at 70% 40%, rgba(212,162,76,0.12), transparent 65%)",
-            }}
-          >
-            <div className="h-[88%] w-[88%] border border-[var(--skin-accent-gold)]/45 rounded-r-2xl relative flex items-center justify-center">
-              <CornerOrnament className="w-8 h-8 absolute top-3 right-3 rotate-90" />
-              <CornerOrnament className="w-8 h-8 absolute bottom-3 right-3 rotate-180" />
-            </div>
-          </div>
-
-          {/* Center Tap-to-Open Seal */}
-          <button
-            ref={sealRef}
-            type="button"
-            onClick={handleOpen}
-            className="relative z-10 max-w-[85%] flex flex-col items-center justify-center px-5 py-5 sm:px-8 sm:py-7 rounded-2xl border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
-            style={{
-              backgroundColor: "var(--skin-bg-deep-dark)",
-              borderColor: "var(--skin-accent-gold)",
-              color: "var(--skin-bg-surface)",
-            }}
-          >
-            <p
-              className="text-xs sm:text-base tracking-wide mb-2 sm:mb-3 text-center"
-              style={{ color: "var(--skin-accent-gold-light)" }}
-            >
-              {t.blessing}
-            </p>
-            <KalashMotif className="w-12 h-12 sm:w-16 sm:h-16 mb-2 sm:mb-3" />
-            <span className="font-heading text-lg sm:text-2xl text-center leading-snug">
-              {t.tapPrompt}
-            </span>
-            <span
-              className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs uppercase tracking-[0.2em]"
-              style={{ color: "var(--skin-accent-gold)" }}
-            >
-              {t.tapSub}
-            </span>
-          </button>
-        </div>
-      )}
-
-      {/* Main Invitation Card (Stages 3–6) */}
+      {/* Main Invitation Card */}
       <main
         ref={cardRef}
         className={`relative z-10 w-full max-w-xl rounded-2xl border-2 shadow-2xl px-4 py-6 sm:px-9 sm:py-10 transition-opacity ${
@@ -321,7 +252,6 @@ export function WeddingInviteEngine({
           color: "var(--skin-text-dark)",
         }}
       >
-        {/* Corner ornaments */}
         <CornerOrnament className="w-9 h-9 absolute top-3 left-3" />
         <CornerOrnament className="w-9 h-9 absolute top-3 right-3 rotate-90" />
         <CornerOrnament className="w-9 h-9 absolute bottom-3 left-3 -rotate-90" />
@@ -344,7 +274,7 @@ export function WeddingInviteEngine({
         </div>
 
         <div ref={revealItemsRef} className="space-y-6 text-center">
-          {/* Sacred Invocation (text only, no deity image) */}
+          {/* Sacred Invocation (text only, geometric motif) */}
           <div data-reveal className="flex flex-col items-center gap-2">
             <p
               className="font-heading text-base sm:text-lg font-semibold"
@@ -352,10 +282,10 @@ export function WeddingInviteEngine({
             >
               {t.blessing}
             </p>
-            <KalashMotif className="w-12 h-12" />
+            <ThemeMotif motif={theme.motif} className="w-12 h-12" />
           </div>
 
-          {/* Step 3: Personalized Guest Greeting */}
+          {/* Personalized Guest Greeting */}
           <section
             data-reveal
             className="rounded-xl border px-4 py-4"
@@ -379,7 +309,7 @@ export function WeddingInviteEngine({
             <GoldDivider className="w-48 h-5" />
           </div>
 
-          {/* Step 4: Couple Names & Families */}
+          {/* Couple Names & Families */}
           <section data-reveal className="space-y-3">
             <h1
               className="font-heading text-3xl sm:text-4xl leading-tight"
@@ -389,7 +319,7 @@ export function WeddingInviteEngine({
             </h1>
             <p
               className="text-sm uppercase tracking-[0.2em] font-semibold"
-              style={{ color: "var(--skin-accent-gold)" }}
+              style={{ color: "var(--skin-text-muted)" }}
             >
               — {t.weds} —
             </p>
@@ -418,7 +348,7 @@ export function WeddingInviteEngine({
             <DiyaMotif className="w-7 h-7" />
           </div>
 
-          {/* Step 5: Event List */}
+          {/* Event List */}
           <section data-reveal className="space-y-4 text-left">
             <h3
               className="font-heading text-xl sm:text-2xl text-center"
@@ -490,7 +420,7 @@ export function WeddingInviteEngine({
             <GoldDivider className="w-48 h-5" />
           </div>
 
-          {/* Step 6: One-Tap RSVP Block */}
+          {/* One-Tap RSVP Block */}
           <section
             data-reveal
             className="rounded-xl border p-4 sm:p-5 space-y-4"
@@ -506,7 +436,6 @@ export function WeddingInviteEngine({
               {t.rsvpTitle}
             </h3>
 
-            {/* Head count selector (1-10) */}
             <div className="flex items-center justify-center gap-3">
               <label
                 htmlFor="rsvp-head-count"

@@ -11,6 +11,7 @@ create table if not exists cards (
   groom_family text not null,
   bride_family text not null,
   language text not null default 'hi' check (language in ('hi', 'en')),
+  theme_id text not null default 'rajwada',
   events jsonb not null default '[]'::jsonb,
   paid boolean not null default false,
   razorpay_order_id text,

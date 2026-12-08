@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { addGuestsToCard, getCardByHostToken, updateCardDetails } from "@/lib/db";
 import { parseGuestListText } from "@/lib/guests";
+import { getThemeById } from "@/lib/themes";
 import type { InviteLanguage, WeddingEvent } from "@/lib/types";
 import { validateGoogleMapsUrl } from "@/lib/validation";
 
@@ -21,6 +22,7 @@ export async function PATCH(
       groom_family?: string;
       bride_family?: string;
       language?: string;
+      theme_id?: string;
       events?: Partial<WeddingEvent>[];
       additionalGuestsText?: string;
     };
@@ -31,6 +33,7 @@ export async function PATCH(
     const bride_family = (body.bride_family ?? found.card.bride_family).trim();
     const language: InviteLanguage =
       body.language === "en" ? "en" : body.language === "hi" ? "hi" : found.card.language;
+    const theme_id = body.theme_id ? getThemeById(body.theme_id).id : found.card.theme_id;
 
     if (!groom || !bride || !groom_family || !bride_family) {
       return NextResponse.json(
@@ -76,6 +79,7 @@ export async function PATCH(
       groom_family,
       bride_family,
       language,
+      theme_id,
       events,
     });
 

@@ -71,6 +71,7 @@ async function GuestCardLoader({ params }: PageProps) {
         groom_family: found.card.groom_family,
         bride_family: found.card.bride_family,
         language: found.card.language,
+        theme_id: found.card.theme_id,
         events: found.card.events,
         paid: found.card.paid,
       }}

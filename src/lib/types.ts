@@ -15,6 +15,7 @@ export interface WeddingCardData {
   groom_family: string;
   bride_family: string;
   language: InviteLanguage;
+  theme_id?: string;
   events: WeddingEvent[];
   paid: boolean;
 }

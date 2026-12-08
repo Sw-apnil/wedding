@@ -4,7 +4,9 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { WeddingInviteEngine } from "@/components/invite/WeddingInviteEngine";
+import { ThemeMotif } from "@/components/skin/HinduMotifs";
 import { parseGuestListText } from "@/lib/guests";
+import { DEFAULT_THEME_ID, INVITE_THEMES } from "@/lib/themes";
 import { MAX_GUESTS_PER_CARD, type InviteLanguage, type WeddingCardData, type WeddingEvent } from "@/lib/types";
 
 const DEFAULT_EVENTS: WeddingEvent[] = [
@@ -31,6 +33,7 @@ export function CardBuilder() {
   const [groomFamily, setGroomFamily] = useState("श्रीमती मीरा एवं श्री राजेश शर्मा परिवार");
   const [brideFamily, setBrideFamily] = useState("श्रीमती कविता एवं श्री सुरेश वर्मा परिवार");
   const [language, setLanguage] = useState<InviteLanguage>("hi");
+  const [themeId, setThemeId] = useState<string>(DEFAULT_THEME_ID);
   const [events, setEvents] = useState<WeddingEvent[]>(DEFAULT_EVENTS);
   const [guestListText, setGuestListText] = useState(
     "राजीव गुप्ता, 9876543210\nसुनीता अग्रवाल, 9811122233\nडॉ. अशोक मेहता"
@@ -50,10 +53,11 @@ export function CardBuilder() {
       groom_family: groomFamily || "Groom Family",
       bride_family: brideFamily || "Bride Family",
       language,
+      theme_id: themeId,
       events,
       paid: false,
     }),
-    [groom, bride, groomFamily, brideFamily, language, events]
+    [groom, bride, groomFamily, brideFamily, language, themeId, events]
   );
 
   const previewGuest = useMemo(
@@ -107,6 +111,7 @@ export function CardBuilder() {
           groom_family: groomFamily,
           bride_family: brideFamily,
           language,
+          theme_id: themeId,
           events,
           guestListText,
         }),
@@ -163,6 +168,60 @@ export function CardBuilder() {
             <p className="text-xs text-[var(--skin-text-muted)] mt-1">
               Fill in couple details, events, and paste up to {MAX_GUESTS_PER_CARD} guests.
             </p>
+          </div>
+
+          {/* Template / Theme Picker */}
+          <div className="space-y-2.5">
+            <span className="block font-heading text-lg text-[var(--skin-bg-deep)]">
+              Choose Template ({INVITE_THEMES.length} Themes)
+            </span>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {INVITE_THEMES.map((t) => {
+                const selected = themeId === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => setThemeId(t.id)}
+                    aria-pressed={selected}
+                    className={`rounded-xl border-2 p-2.5 text-left transition-all cursor-pointer ${
+                      selected
+                        ? "border-[var(--skin-bg-deep)] ring-2 ring-[var(--skin-accent-gold)] bg-white shadow-sm"
+                        : "border-[var(--skin-accent-gold)]/50 bg-white/70 hover:border-[var(--skin-accent-gold)]"
+                    }`}
+                  >
+                    {/* Thumbnail */}
+                    <div
+                      className="h-20 rounded-lg border flex flex-col items-center justify-center mb-2 relative overflow-hidden"
+                      style={
+                        {
+                          backgroundColor: t.palette.bgDeep,
+                          borderColor: t.palette.accent,
+                          "--skin-bg-deep": t.palette.bgDeep,
+                          "--skin-bg-surface": t.palette.bgSurface,
+                          "--skin-accent-gold": t.palette.accent,
+                          "--skin-accent-gold-light": t.palette.accentLight,
+                        } as React.CSSProperties
+                      }
+                    >
+                      <ThemeMotif motif={t.motif} className="w-9 h-9" />
+                      <span
+                        className="text-[9px] uppercase tracking-wider font-semibold mt-1"
+                        style={{ color: t.palette.accentLight }}
+                      >
+                        {t.opener}
+                      </span>
+                    </div>
+                    <div className="text-sm font-semibold text-[var(--skin-text-dark)]">
+                      {t.name}
+                    </div>
+                    <div className="text-[11px] text-[var(--skin-text-muted)] leading-tight">
+                      {t.tagline}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Couple & Families */}
@@ -377,7 +436,7 @@ export function CardBuilder() {
             </div>
             <div className="max-h-[82vh] overflow-y-auto">
               <WeddingInviteEngine
-                key={language}
+                key={`${themeId}-${language}`}
                 card={previewCard}
                 guest={previewGuest}
                 watermark={true}

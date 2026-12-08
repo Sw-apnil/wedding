@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { InviteLanguage, WeddingEvent } from "./types";
 import { MAX_GUESTS_PER_CARD } from "./types";
+import { DEFAULT_THEME_ID } from "./themes";
 
 export interface CardRecord {
   id: string;
@@ -13,6 +14,7 @@ export interface CardRecord {
   groom_family: string;
   bride_family: string;
   language: InviteLanguage;
+  theme_id: string;
   events: WeddingEvent[];
   paid: boolean;
   razorpay_order_id: string | null;
@@ -91,6 +93,7 @@ export async function createCardWithGuests(input: {
   groom_family: string;
   bride_family: string;
   language: InviteLanguage;
+  theme_id?: string;
   events: WeddingEvent[];
   guests: { name: string; phone: string | null }[];
 }): Promise<{ card: CardRecord; guests: GuestRecord[] }> {
@@ -99,6 +102,7 @@ export async function createCardWithGuests(input: {
   }
 
   const hostToken = randomSlug(24);
+  const themeId = input.theme_id || DEFAULT_THEME_ID;
   const supabase = getSupabaseAdmin();
 
   if (!supabase) {
@@ -111,6 +115,7 @@ export async function createCardWithGuests(input: {
       groom_family: input.groom_family,
       bride_family: input.bride_family,
       language: input.language,
+      theme_id: themeId,
       events: input.events,
       paid: false,
       razorpay_order_id: null,
@@ -142,6 +147,7 @@ export async function createCardWithGuests(input: {
       groom_family: input.groom_family,
       bride_family: input.bride_family,
       language: input.language,
+      theme_id: themeId,
       events: input.events,
       paid: false,
     })
@@ -346,6 +352,7 @@ export async function updateCardDetails(
     groom_family: string;
     bride_family: string;
     language: InviteLanguage;
+    theme_id?: string;
     events: WeddingEvent[];
   }
 ): Promise<CardRecord | null> {

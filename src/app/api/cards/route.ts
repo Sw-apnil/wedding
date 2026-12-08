@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createCardWithGuests } from "@/lib/db";
 import { parseGuestListText } from "@/lib/guests";
+import { getThemeById } from "@/lib/themes";
 import type { InviteLanguage, WeddingEvent } from "@/lib/types";
 import { validateGoogleMapsUrl } from "@/lib/validation";
 
@@ -12,6 +13,7 @@ export async function POST(req: NextRequest) {
       groom_family?: string;
       bride_family?: string;
       language?: string;
+      theme_id?: string;
       events?: Partial<WeddingEvent>[];
       guestListText?: string;
     };
@@ -21,6 +23,7 @@ export async function POST(req: NextRequest) {
     const groom_family = (body.groom_family ?? "").trim();
     const bride_family = (body.bride_family ?? "").trim();
     const language: InviteLanguage = body.language === "en" ? "en" : "hi";
+    const theme_id = getThemeById(body.theme_id).id;
 
     if (!groom || !bride || !groom_family || !bride_family) {
       return NextResponse.json(
@@ -87,6 +90,7 @@ export async function POST(req: NextRequest) {
       groom_family,
       bride_family,
       language,
+      theme_id,
       events,
       guests: parsed.guests,
     });
