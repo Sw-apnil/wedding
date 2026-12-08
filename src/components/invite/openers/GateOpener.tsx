@@ -2,7 +2,13 @@
 
 import React, { useRef } from "react";
 import gsap from "gsap";
-import { CornerOrnament, ThemeMotif } from "@/components/skin/HinduMotifs";
+import {
+  BorderBand,
+  FiligreeCorner,
+  RotatingMedallion,
+  TiledPatternBg,
+} from "@/components/skin/DecorativeLayer";
+import { ThemeMotif } from "@/components/skin/HinduMotifs";
 import type { OpenerComponentProps } from "./types";
 
 export function GateOpener({
@@ -10,6 +16,8 @@ export function GateOpener({
   tapPrompt,
   tapSub,
   motif,
+  pattern,
+  medallion,
   overlayPos,
   reducedMotion,
   onReveal,
@@ -53,41 +61,47 @@ export function GateOpener({
     <div className={`${overlayPos} z-30 flex items-center justify-center overflow-hidden`}>
       <div
         ref={leftRef}
-        className="absolute inset-y-0 left-0 w-1/2 border-r-2 flex items-center justify-end pr-4 sm:pr-8"
+        className="absolute inset-y-0 left-0 w-1/2 border-r-2 flex items-center justify-end pr-3 sm:pr-6 overflow-hidden"
         style={{
           backgroundColor: "var(--skin-bg-deep)",
           borderColor: "var(--skin-accent-gold)",
-          backgroundImage:
-            "radial-gradient(circle at 30% 40%, rgba(212,162,76,0.12), transparent 65%)",
         }}
       >
-        <div className="h-[88%] w-[88%] border border-[var(--skin-accent-gold)]/45 rounded-l-2xl relative flex items-center justify-center">
-          <CornerOrnament className="w-8 h-8 absolute top-3 left-3" />
-          <CornerOrnament className="w-8 h-8 absolute bottom-3 left-3 -rotate-90" />
+        <TiledPatternBg patternStyle={pattern.style} opacity={pattern.coverOpacity} />
+        <div className="relative z-10 h-[86%] w-[88%] border border-[var(--skin-accent-gold)]/55 rounded-l-2xl flex items-center justify-center">
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute top-2 left-2" />
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute bottom-2 left-2 -rotate-90" />
         </div>
       </div>
 
       <div
         ref={rightRef}
-        className="absolute inset-y-0 right-0 w-1/2 border-l-2 flex items-center justify-start pl-4 sm:pl-8"
+        className="absolute inset-y-0 right-0 w-1/2 border-l-2 flex items-center justify-start pl-3 sm:pl-6 overflow-hidden"
         style={{
           backgroundColor: "var(--skin-bg-deep)",
           borderColor: "var(--skin-accent-gold)",
-          backgroundImage:
-            "radial-gradient(circle at 70% 40%, rgba(212,162,76,0.12), transparent 65%)",
         }}
       >
-        <div className="h-[88%] w-[88%] border border-[var(--skin-accent-gold)]/45 rounded-r-2xl relative flex items-center justify-center">
-          <CornerOrnament className="w-8 h-8 absolute top-3 right-3 rotate-90" />
-          <CornerOrnament className="w-8 h-8 absolute bottom-3 right-3 rotate-180" />
+        <TiledPatternBg patternStyle={pattern.style} opacity={pattern.coverOpacity} />
+        <div className="relative z-10 h-[86%] w-[88%] border border-[var(--skin-accent-gold)]/55 rounded-r-2xl flex items-center justify-center">
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute top-2 right-2 rotate-90" />
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute bottom-2 right-2 rotate-180" />
         </div>
+      </div>
+
+      <BorderBand position="top" />
+      <BorderBand position="bottom" />
+
+      {/* Rotating code-generated mandala behind seal */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+        <RotatingMedallion config={medallion} />
       </div>
 
       <button
         ref={sealRef}
         type="button"
         onClick={handleTap}
-        className="relative z-10 max-w-[85%] flex flex-col items-center justify-center px-5 py-5 sm:px-8 sm:py-7 rounded-2xl border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
+        className="relative z-20 max-w-[85%] flex flex-col items-center justify-center px-5 py-5 sm:px-8 sm:py-7 rounded-2xl border-2 cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
         style={{
           backgroundColor: "var(--skin-bg-deep-dark)",
           borderColor: "var(--skin-accent-gold)",

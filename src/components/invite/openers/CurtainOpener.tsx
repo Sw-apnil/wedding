@@ -2,6 +2,12 @@
 
 import React, { useRef } from "react";
 import gsap from "gsap";
+import {
+  BorderBand,
+  FiligreeCorner,
+  RotatingMedallion,
+  TiledPatternBg,
+} from "@/components/skin/DecorativeLayer";
 import { ThemeMotif } from "@/components/skin/HinduMotifs";
 import type { OpenerComponentProps } from "./types";
 
@@ -16,6 +22,8 @@ export function CurtainOpener({
   tapPrompt,
   tapSub,
   motif,
+  pattern,
+  medallion,
   overlayPos,
   reducedMotion,
   onReveal,
@@ -88,13 +96,15 @@ export function CurtainOpener({
         className="absolute inset-y-0 left-0 w-[52%]"
       >
         <div
-          className="w-full h-full animate-curtain-sway"
+          className="relative w-full h-full animate-curtain-sway overflow-hidden"
           style={{
             backgroundColor: "var(--skin-bg-deep)",
             backgroundImage: `${SILK_FOLD_GRADIENT_LEFT}, radial-gradient(circle at 80% 35%, rgba(255,255,255,0.12), transparent 60%)`,
-            boxShadow: "inset -14px 0 28px rgba(0,0,0,0.45)",
           }}
         >
+          <TiledPatternBg patternStyle={pattern.style} opacity={pattern.coverOpacity} />
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute top-8 left-3" />
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute bottom-6 left-3 -rotate-90" />
           {/* Gold Zari Inner Trim & Tieback Curve */}
           <svg
             viewBox="0 0 60 400"
@@ -128,13 +138,15 @@ export function CurtainOpener({
         className="absolute inset-y-0 right-0 w-[52%]"
       >
         <div
-          className="w-full h-full animate-curtain-sway"
+          className="relative w-full h-full animate-curtain-sway overflow-hidden"
           style={{
             backgroundColor: "var(--skin-bg-deep)",
             backgroundImage: `${SILK_FOLD_GRADIENT_RIGHT}, radial-gradient(circle at 20% 35%, rgba(255,255,255,0.12), transparent 60%)`,
-            boxShadow: "inset 14px 0 28px rgba(0,0,0,0.45)",
           }}
         >
+          <TiledPatternBg patternStyle={pattern.style} opacity={pattern.coverOpacity} />
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute top-8 right-3 rotate-90" />
+          <FiligreeCorner className="w-12 h-12 sm:w-16 sm:h-16 absolute bottom-6 right-3 rotate-180" />
           {/* Gold Zari Inner Trim & Tieback Curve */}
           <svg
             viewBox="0 0 60 400"
@@ -182,17 +194,23 @@ export function CurtainOpener({
         </svg>
       </div>
 
+      <BorderBand position="bottom" />
+
+      {/* Rotating code-generated eight-point star medallion behind seal */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+        <RotatingMedallion config={medallion} />
+      </div>
+
       {/* Center Tap-to-Open Seal */}
       <button
         ref={sealRef}
         type="button"
         onClick={handleTap}
-        className="relative z-20 max-w-[84%] flex flex-col items-center justify-center px-6 py-6 sm:px-8 sm:py-7 rounded-full border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
+        className="relative z-20 max-w-[84%] flex flex-col items-center justify-center px-6 py-6 sm:px-8 sm:py-7 rounded-full border-2 cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
         style={{
           backgroundColor: "var(--skin-bg-deep-dark)",
           borderColor: "var(--skin-accent-gold)",
           color: "var(--skin-bg-surface)",
-          boxShadow: "0 18px 40px rgba(0,0,0,0.45), 0 0 0 6px rgba(212,162,76,0.14)",
         }}
       >
         <p

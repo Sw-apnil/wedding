@@ -1,3 +1,5 @@
+import type { MandalaConfig, PatternStyle } from "./svg-generators";
+
 export type OpenerType = "Gate" | "Curtain" | "LotusBloom";
 export type ParticleType = "marigold" | "sparks" | "lotus";
 export type MotifType = "kalash" | "mandala" | "lotus";
@@ -26,6 +28,12 @@ export interface InviteTheme {
   motif: MotifType;
   opener: OpenerType;
   particles: ParticleType;
+  pattern: {
+    style: PatternStyle;
+    coverOpacity: number;
+    cardOpacity: number;
+  };
+  medallion: MandalaConfig;
 }
 
 export const DEFAULT_THEME_ID = "rajwada";
@@ -53,6 +61,17 @@ export const INVITE_THEMES: InviteTheme[] = [
     motif: "kalash",
     opener: "Gate",
     particles: "marigold",
+    pattern: {
+      style: "jaali",
+      coverOpacity: 0.11,
+      cardOpacity: 0.06,
+    },
+    medallion: {
+      style: "mandala",
+      petalCount: 12,
+      rings: 3,
+      radius: 150,
+    },
   },
   {
     id: "banaras",
@@ -76,6 +95,17 @@ export const INVITE_THEMES: InviteTheme[] = [
     motif: "mandala",
     opener: "Curtain",
     particles: "sparks",
+    pattern: {
+      style: "brocade",
+      coverOpacity: 0.11,
+      cardOpacity: 0.06,
+    },
+    medallion: {
+      style: "star",
+      petalCount: 8,
+      rings: 3,
+      radius: 150,
+    },
   },
   {
     id: "pushkar",
@@ -99,6 +129,17 @@ export const INVITE_THEMES: InviteTheme[] = [
     motif: "lotus",
     opener: "LotusBloom",
     particles: "lotus",
+    pattern: {
+      style: "lotus-tile",
+      coverOpacity: 0.11,
+      cardOpacity: 0.06,
+    },
+    medallion: {
+      style: "lotus",
+      petalCount: 10,
+      rings: 3,
+      radius: 150,
+    },
   },
 ];
 

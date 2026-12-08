@@ -7,7 +7,11 @@ import { downloadEventIcs } from "@/lib/ics";
 import { getThemeById } from "@/lib/themes";
 import { validateGoogleMapsUrl } from "@/lib/validation";
 import {
-  CornerOrnament,
+  FiligreeCorner,
+  JharokhaFrame,
+  TiledPatternBg,
+} from "@/components/skin/DecorativeLayer";
+import {
   DiyaMotif,
   GoldDivider,
   ThemeMotif,
@@ -175,6 +179,8 @@ export function WeddingInviteEngine({
     tapPrompt: t.tapPrompt,
     tapSub: t.tapSub,
     motif: theme.motif,
+    pattern: theme.pattern,
+    medallion: theme.medallion,
     overlayPos,
     reducedMotion,
     onReveal: handleRevealTimeline,
@@ -243,7 +249,7 @@ export function WeddingInviteEngine({
       {/* Main Invitation Card */}
       <main
         ref={cardRef}
-        className={`relative z-10 w-full max-w-xl rounded-2xl border-2 shadow-2xl px-4 py-6 sm:px-9 sm:py-10 transition-opacity ${
+        className={`relative z-10 w-full max-w-xl rounded-2xl border-2 overflow-hidden px-4 py-6 sm:px-9 sm:py-10 transition-opacity ${
           opened ? "opacity-100" : "absolute opacity-0 pointer-events-none"
         }`}
         style={{
@@ -252,13 +258,20 @@ export function WeddingInviteEngine({
           color: "var(--skin-text-dark)",
         }}
       >
-        <CornerOrnament className="w-9 h-9 absolute top-3 left-3" />
-        <CornerOrnament className="w-9 h-9 absolute top-3 right-3 rotate-90" />
-        <CornerOrnament className="w-9 h-9 absolute bottom-3 left-3 -rotate-90" />
-        <CornerOrnament className="w-9 h-9 absolute bottom-3 right-3 rotate-180" />
+        {/* Subtle 4-7% tiled background pattern */}
+        <TiledPatternBg
+          patternStyle={theme.pattern.style}
+          opacity={theme.pattern.cardOpacity}
+          color="var(--skin-bg-deep)"
+        />
+
+        <FiligreeCorner className="w-11 h-11 sm:w-14 sm:h-14 absolute top-2.5 left-2.5 z-10" />
+        <FiligreeCorner className="w-11 h-11 sm:w-14 sm:h-14 absolute top-2.5 right-2.5 rotate-90 z-10" />
+        <FiligreeCorner className="w-11 h-11 sm:w-14 sm:h-14 absolute bottom-2.5 left-2.5 -rotate-90 z-10" />
+        <FiligreeCorner className="w-11 h-11 sm:w-14 sm:h-14 absolute bottom-2.5 right-2.5 rotate-180 z-10" />
 
         {/* Language Toggle */}
-        <div className="flex justify-end mb-2">
+        <div className="relative z-10 flex justify-end mb-2">
           <button
             type="button"
             onClick={() => setLang((prev) => (prev === "hi" ? "en" : "hi"))}
@@ -273,7 +286,7 @@ export function WeddingInviteEngine({
           </button>
         </div>
 
-        <div ref={revealItemsRef} className="space-y-6 text-center">
+        <div ref={revealItemsRef} className="relative z-10 space-y-6 text-center">
           {/* Sacred Invocation (text only, geometric motif) */}
           <div data-reveal className="flex flex-col items-center gap-2">
             <p
@@ -309,37 +322,41 @@ export function WeddingInviteEngine({
             <GoldDivider className="w-48 h-5" />
           </div>
 
-          {/* Couple Names & Families */}
-          <section data-reveal className="space-y-3">
-            <h1
-              className="font-heading text-3xl sm:text-4xl leading-tight"
-              style={{ color: "var(--skin-bg-deep)" }}
-            >
-              {card.groom}
-            </h1>
-            <p
-              className="text-sm uppercase tracking-[0.2em] font-semibold"
-              style={{ color: "var(--skin-text-muted)" }}
-            >
-              — {t.weds} —
-            </p>
-            <h2
-              className="font-heading text-3xl sm:text-4xl leading-tight"
-              style={{ color: "var(--skin-bg-deep)" }}
-            >
-              {card.bride}
-            </h2>
+          {/* Couple Names & Families in Jharokha Arch Frame */}
+          <section data-reveal>
+            <JharokhaFrame>
+              <div className="space-y-3">
+                <h1
+                  className="font-heading text-3xl sm:text-4xl leading-tight"
+                  style={{ color: "var(--skin-bg-deep)" }}
+                >
+                  {card.groom}
+                </h1>
+                <p
+                  className="text-sm uppercase tracking-[0.2em] font-semibold"
+                  style={{ color: "var(--skin-text-muted)" }}
+                >
+                  — {t.weds} —
+                </p>
+                <h2
+                  className="font-heading text-3xl sm:text-4xl leading-tight"
+                  style={{ color: "var(--skin-bg-deep)" }}
+                >
+                  {card.bride}
+                </h2>
 
-            <div
-              className="pt-3 text-sm sm:text-base space-y-1"
-              style={{ color: "var(--skin-text-muted)" }}
-            >
-              <p className="text-xs uppercase tracking-widest font-semibold">
-                {t.fromFamilies}
-              </p>
-              <p>{card.groom_family}</p>
-              <p>{card.bride_family}</p>
-            </div>
+                <div
+                  className="pt-3 text-sm sm:text-base space-y-1"
+                  style={{ color: "var(--skin-text-muted)" }}
+                >
+                  <p className="text-xs uppercase tracking-widest font-semibold">
+                    {t.fromFamilies}
+                  </p>
+                  <p>{card.groom_family}</p>
+                  <p>{card.bride_family}</p>
+                </div>
+              </div>
+            </JharokhaFrame>
           </section>
 
           <div data-reveal className="flex items-center justify-center gap-3">

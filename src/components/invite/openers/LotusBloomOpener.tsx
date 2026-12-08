@@ -2,6 +2,12 @@
 
 import React, { useRef } from "react";
 import gsap from "gsap";
+import {
+  BorderBand,
+  FiligreeCorner,
+  RotatingMedallion,
+  TiledPatternBg,
+} from "@/components/skin/DecorativeLayer";
 import { ThemeMotif } from "@/components/skin/HinduMotifs";
 import type { OpenerComponentProps } from "./types";
 
@@ -12,6 +18,8 @@ export function LotusBloomOpener({
   tapPrompt,
   tapSub,
   motif,
+  pattern,
+  medallion,
   overlayPos,
   reducedMotion,
   onReveal,
@@ -65,18 +73,30 @@ export function LotusBloomOpener({
     <div className={`${overlayPos} z-30 flex items-center justify-center overflow-hidden`}>
       <div
         ref={backdropRef}
-        className="absolute inset-0"
+        className="absolute inset-0 overflow-hidden"
         style={{
           backgroundColor: "var(--skin-bg-deep)",
-          backgroundImage:
-            "radial-gradient(circle at center, rgba(212,162,76,0.18), transparent 65%)",
         }}
-      />
+      >
+        <TiledPatternBg patternStyle={pattern.style} opacity={pattern.coverOpacity} />
+        <FiligreeCorner className="w-14 h-14 sm:w-20 sm:h-20 absolute top-5 left-3" />
+        <FiligreeCorner className="w-14 h-14 sm:w-20 sm:h-20 absolute top-5 right-3 rotate-90" />
+        <FiligreeCorner className="w-14 h-14 sm:w-20 sm:h-20 absolute bottom-5 left-3 -rotate-90" />
+        <FiligreeCorner className="w-14 h-14 sm:w-20 sm:h-20 absolute bottom-5 right-3 rotate-180" />
+      </div>
+
+      <BorderBand position="top" />
+      <BorderBand position="bottom" />
+
+      {/* Rotating code-generated lotus bloom medallion behind seal */}
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
+        <RotatingMedallion config={medallion} />
+      </div>
 
       {/* Geometric Blooming Lotus Petals */}
       <div
         ref={petalsRef}
-        className="pointer-events-none relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center"
+        className="pointer-events-none relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center z-10"
         aria-hidden="true"
       >
         <svg viewBox="0 0 240 240" className="w-full h-full">
