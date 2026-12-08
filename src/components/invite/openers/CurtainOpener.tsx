@@ -5,6 +5,12 @@ import gsap from "gsap";
 import { ThemeMotif } from "@/components/skin/HinduMotifs";
 import type { OpenerComponentProps } from "./types";
 
+const SILK_FOLD_GRADIENT_LEFT =
+  "linear-gradient(90deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.10) 11%, rgba(0,0,0,0.28) 22%, rgba(255,255,255,0.13) 35%, rgba(0,0,0,0.34) 48%, rgba(255,255,255,0.11) 62%, rgba(0,0,0,0.30) 75%, rgba(255,255,255,0.14) 88%, rgba(0,0,0,0.25) 100%)";
+
+const SILK_FOLD_GRADIENT_RIGHT =
+  "linear-gradient(270deg, rgba(0,0,0,0.42) 0%, rgba(255,255,255,0.10) 11%, rgba(0,0,0,0.28) 22%, rgba(255,255,255,0.13) 35%, rgba(0,0,0,0.34) 48%, rgba(255,255,255,0.11) 62%, rgba(0,0,0,0.30) 75%, rgba(255,255,255,0.14) 88%, rgba(0,0,0,0.25) 100%)";
+
 export function CurtainOpener({
   blessing,
   tapPrompt,
@@ -31,29 +37,31 @@ export function CurtainOpener({
 
     const tl = gsap.timeline({ onComplete });
     tl.to(sealRef.current, {
-      scale: 0.8,
+      scale: 0.78,
       opacity: 0,
-      duration: 0.28,
+      duration: 0.3,
       ease: "power2.in",
     })
       .to(
         leftRef.current,
         {
-          xPercent: -96,
-          scaleX: 0.45,
-          transformOrigin: "left center",
-          duration: 0.9,
+          xPercent: -92,
+          scaleX: 0.34,
+          skewY: 3,
+          transformOrigin: "left top",
+          duration: 1.05,
           ease: "power3.inOut",
         },
-        "-=0.08"
+        "-=0.1"
       )
       .to(
         rightRef.current,
         {
-          xPercent: 96,
-          scaleX: 0.45,
-          transformOrigin: "right center",
-          duration: 0.9,
+          xPercent: 92,
+          scaleX: 0.34,
+          skewY: -3,
+          transformOrigin: "right top",
+          duration: 1.05,
           ease: "power3.inOut",
         },
         "<"
@@ -61,11 +69,12 @@ export function CurtainOpener({
       .to(
         pelmetRef.current,
         {
-          yPercent: -105,
-          duration: 0.55,
+          yPercent: -110,
+          opacity: 0,
+          duration: 0.65,
           ease: "power2.in",
         },
-        "-=0.65"
+        "-=0.75"
       );
 
     onReveal(tl);
@@ -73,50 +82,111 @@ export function CurtainOpener({
 
   return (
     <div className={`${overlayPos} z-30 flex items-center justify-center overflow-hidden`}>
-      {/* Left Silk Curtain */}
+      {/* Left Silk Drape Curtain */}
       <div
         ref={leftRef}
-        className="absolute inset-y-0 left-0 w-1/2 border-r-2"
+        className="absolute inset-y-0 left-0 w-[52%] animate-curtain-sway"
         style={{
           backgroundColor: "var(--skin-bg-deep)",
-          borderColor: "var(--skin-accent-gold)",
-          backgroundImage:
-            "repeating-linear-gradient(90deg, rgba(255,255,255,0.04) 0px, rgba(255,255,255,0.04) 18px, rgba(0,0,0,0.16) 18px, rgba(0,0,0,0.16) 36px)",
+          backgroundImage: `${SILK_FOLD_GRADIENT_LEFT}, radial-gradient(circle at 80% 35%, rgba(255,255,255,0.12), transparent 60%)`,
+          boxShadow: "inset -14px 0 28px rgba(0,0,0,0.45)",
         }}
-      />
+      >
+        {/* Gold Zari Inner Trim & Tieback Curve */}
+        <svg
+          viewBox="0 0 60 400"
+          preserveAspectRatio="none"
+          className="absolute top-0 right-0 h-full w-6 sm:w-8"
+          aria-hidden="true"
+        >
+          <path
+            d="M52 0 Q38 140 46 230 Q54 315 48 400"
+            stroke="var(--skin-accent-gold)"
+            strokeWidth="3"
+            fill="none"
+          />
+          <path
+            d="M44 0 Q30 140 38 230 Q46 315 40 400"
+            stroke="var(--skin-accent-gold-light)"
+            strokeWidth="1"
+            strokeDasharray="4 4"
+            fill="none"
+            opacity="0.75"
+          />
+          {/* Gold tassel knot */}
+          <circle cx="46" cy="230" r="5" fill="var(--skin-accent-gold)" />
+          <path d="M46 235 L42 254 M46 235 L46 256 M46 235 L50 254" stroke="var(--skin-accent-gold-light)" strokeWidth="1.5" />
+        </svg>
+      </div>
 
-      {/* Right Silk Curtain */}
+      {/* Right Silk Drape Curtain */}
       <div
         ref={rightRef}
-        className="absolute inset-y-0 right-0 w-1/2 border-l-2"
+        className="absolute inset-y-0 right-0 w-[52%] animate-curtain-sway"
         style={{
           backgroundColor: "var(--skin-bg-deep)",
-          borderColor: "var(--skin-accent-gold)",
-          backgroundImage:
-            "repeating-linear-gradient(90deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 18px, rgba(255,255,255,0.04) 18px, rgba(255,255,255,0.04) 36px)",
+          backgroundImage: `${SILK_FOLD_GRADIENT_RIGHT}, radial-gradient(circle at 20% 35%, rgba(255,255,255,0.12), transparent 60%)`,
+          boxShadow: "inset 14px 0 28px rgba(0,0,0,0.45)",
         }}
-      />
+      >
+        {/* Gold Zari Inner Trim & Tieback Curve */}
+        <svg
+          viewBox="0 0 60 400"
+          preserveAspectRatio="none"
+          className="absolute top-0 left-0 h-full w-6 sm:w-8"
+          aria-hidden="true"
+        >
+          <path
+            d="M8 0 Q22 140 14 230 Q6 315 12 400"
+            stroke="var(--skin-accent-gold)"
+            strokeWidth="3"
+            fill="none"
+          />
+          <path
+            d="M16 0 Q30 140 22 230 Q14 315 20 400"
+            stroke="var(--skin-accent-gold-light)"
+            strokeWidth="1"
+            strokeDasharray="4 4"
+            fill="none"
+            opacity="0.75"
+          />
+          {/* Gold tassel knot */}
+          <circle cx="14" cy="230" r="5" fill="var(--skin-accent-gold)" />
+          <path d="M14 235 L10 254 M14 235 L14 256 M14 235 L18 254" stroke="var(--skin-accent-gold-light)" strokeWidth="1.5" />
+        </svg>
+      </div>
 
-      {/* Top Scalloped Gold Pelmet */}
+      {/* Scalloped Velvet Valance / Pelmet with Gold Fringe */}
       <div
         ref={pelmetRef}
-        className="absolute top-0 inset-x-0 h-8 border-b-2 z-10"
-        style={{
-          backgroundColor: "var(--skin-bg-deep-dark)",
-          borderColor: "var(--skin-accent-gold)",
-        }}
-      />
+        className="pointer-events-none absolute top-0 inset-x-0 z-10"
+        aria-hidden="true"
+      >
+        <svg viewBox="0 0 600 54" preserveAspectRatio="none" className="w-full h-11 sm:h-14 drop-shadow-lg">
+          <path
+            d="M0 0 H600 V24 Q550 50 500 24 Q450 50 400 24 Q350 50 300 24 Q250 50 200 24 Q150 50 100 24 Q50 50 0 24 Z"
+            fill="var(--skin-bg-deep-dark)"
+          />
+          <path
+            d="M0 24 Q50 50 100 24 Q150 50 200 24 Q250 50 300 24 Q350 50 400 24 Q450 50 500 24 Q550 50 600 24"
+            fill="none"
+            stroke="var(--skin-accent-gold)"
+            strokeWidth="3"
+          />
+        </svg>
+      </div>
 
       {/* Center Tap-to-Open Seal */}
       <button
         ref={sealRef}
         type="button"
         onClick={handleTap}
-        className="relative z-20 max-w-[85%] flex flex-col items-center justify-center px-5 py-5 sm:px-8 sm:py-7 rounded-full border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
+        className="relative z-20 max-w-[84%] flex flex-col items-center justify-center px-6 py-6 sm:px-8 sm:py-7 rounded-full border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
         style={{
           backgroundColor: "var(--skin-bg-deep-dark)",
           borderColor: "var(--skin-accent-gold)",
           color: "var(--skin-bg-surface)",
+          boxShadow: "0 18px 40px rgba(0,0,0,0.45), 0 0 0 6px rgba(212,162,76,0.14)",
         }}
       >
         <p
