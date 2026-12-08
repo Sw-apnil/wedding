@@ -178,12 +178,19 @@ export function CardBuilder() {
               {INVITE_THEMES.map((t) => {
                 const selected = themeId === t.id;
                 return (
-                  <button
+                  <div
                     key={t.id}
-                    type="button"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setThemeId(t.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setThemeId(t.id);
+                      }
+                    }}
                     aria-pressed={selected}
-                    className={`rounded-xl border-2 p-2.5 text-left transition-all cursor-pointer ${
+                    className={`rounded-xl border-2 p-2.5 text-left transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--skin-bg-deep)] ${
                       selected
                         ? "border-[var(--skin-bg-deep)] ring-2 ring-[var(--skin-accent-gold)] bg-white shadow-sm"
                         : "border-[var(--skin-accent-gold)]/50 bg-white/70 hover:border-[var(--skin-accent-gold)]"
@@ -192,6 +199,7 @@ export function CardBuilder() {
                     {/* Scaled-down real cover thumbnail */}
                     <div
                       className="h-28 rounded-lg border mb-2 relative overflow-hidden pointer-events-none"
+                      aria-hidden="true"
                       style={{
                         backgroundColor: t.palette.bgDeep,
                         borderColor: t.palette.accent,
@@ -215,7 +223,7 @@ export function CardBuilder() {
                     <div className="text-[11px] text-[var(--skin-text-muted)] leading-tight">
                       {t.tagline}
                     </div>
-                  </button>
+                  </div>
                 );
               })}
             </div>
