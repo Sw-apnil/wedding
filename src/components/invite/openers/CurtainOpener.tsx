@@ -45,11 +45,11 @@ export function CurtainOpener({
       .to(
         leftRef.current,
         {
-          xPercent: -92,
-          scaleX: 0.34,
-          skewY: 3,
+          xPercent: -102,
+          scaleX: 0.55,
+          skewY: 2,
           transformOrigin: "left top",
-          duration: 1.05,
+          duration: 1.0,
           ease: "power3.inOut",
         },
         "-=0.1"
@@ -57,11 +57,11 @@ export function CurtainOpener({
       .to(
         rightRef.current,
         {
-          xPercent: 92,
-          scaleX: 0.34,
-          skewY: -3,
+          xPercent: 102,
+          scaleX: 0.55,
+          skewY: -2,
           transformOrigin: "right top",
-          duration: 1.05,
+          duration: 1.0,
           ease: "power3.inOut",
         },
         "<"
@@ -85,75 +85,81 @@ export function CurtainOpener({
       {/* Left Silk Drape Curtain */}
       <div
         ref={leftRef}
-        className="absolute inset-y-0 left-0 w-[52%] animate-curtain-sway"
-        style={{
-          backgroundColor: "var(--skin-bg-deep)",
-          backgroundImage: `${SILK_FOLD_GRADIENT_LEFT}, radial-gradient(circle at 80% 35%, rgba(255,255,255,0.12), transparent 60%)`,
-          boxShadow: "inset -14px 0 28px rgba(0,0,0,0.45)",
-        }}
+        className="absolute inset-y-0 left-0 w-[52%]"
       >
-        {/* Gold Zari Inner Trim & Tieback Curve */}
-        <svg
-          viewBox="0 0 60 400"
-          preserveAspectRatio="none"
-          className="absolute top-0 right-0 h-full w-6 sm:w-8"
-          aria-hidden="true"
+        <div
+          className="w-full h-full animate-curtain-sway"
+          style={{
+            backgroundColor: "var(--skin-bg-deep)",
+            backgroundImage: `${SILK_FOLD_GRADIENT_LEFT}, radial-gradient(circle at 80% 35%, rgba(255,255,255,0.12), transparent 60%)`,
+            boxShadow: "inset -14px 0 28px rgba(0,0,0,0.45)",
+          }}
         >
-          <path
-            d="M52 0 Q38 140 46 230 Q54 315 48 400"
-            stroke="var(--skin-accent-gold)"
-            strokeWidth="3"
-            fill="none"
-          />
-          <path
-            d="M44 0 Q30 140 38 230 Q46 315 40 400"
-            stroke="var(--skin-accent-gold-light)"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-            fill="none"
-            opacity="0.75"
-          />
-          {/* Gold tassel knot */}
-          <circle cx="46" cy="230" r="5" fill="var(--skin-accent-gold)" />
-          <path d="M46 235 L42 254 M46 235 L46 256 M46 235 L50 254" stroke="var(--skin-accent-gold-light)" strokeWidth="1.5" />
-        </svg>
+          {/* Gold Zari Inner Trim & Tieback Curve */}
+          <svg
+            viewBox="0 0 60 400"
+            preserveAspectRatio="none"
+            className="absolute top-0 right-0 h-full w-6 sm:w-8"
+            aria-hidden="true"
+          >
+            <path
+              d="M52 0 Q38 140 46 230 Q54 315 48 400"
+              stroke="var(--skin-accent-gold)"
+              strokeWidth="3"
+              fill="none"
+            />
+            <path
+              d="M44 0 Q30 140 38 230 Q46 315 40 400"
+              stroke="var(--skin-accent-gold-light)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+              fill="none"
+              opacity="0.75"
+            />
+            <circle cx="46" cy="230" r="5" fill="var(--skin-accent-gold)" />
+            <path d="M46 235 L42 254 M46 235 L46 256 M46 235 L50 254" stroke="var(--skin-accent-gold-light)" strokeWidth="1.5" />
+          </svg>
+        </div>
       </div>
 
       {/* Right Silk Drape Curtain */}
       <div
         ref={rightRef}
-        className="absolute inset-y-0 right-0 w-[52%] animate-curtain-sway"
-        style={{
-          backgroundColor: "var(--skin-bg-deep)",
-          backgroundImage: `${SILK_FOLD_GRADIENT_RIGHT}, radial-gradient(circle at 20% 35%, rgba(255,255,255,0.12), transparent 60%)`,
-          boxShadow: "inset 14px 0 28px rgba(0,0,0,0.45)",
-        }}
+        className="absolute inset-y-0 right-0 w-[52%]"
       >
-        {/* Gold Zari Inner Trim & Tieback Curve */}
-        <svg
-          viewBox="0 0 60 400"
-          preserveAspectRatio="none"
-          className="absolute top-0 left-0 h-full w-6 sm:w-8"
-          aria-hidden="true"
+        <div
+          className="w-full h-full animate-curtain-sway"
+          style={{
+            backgroundColor: "var(--skin-bg-deep)",
+            backgroundImage: `${SILK_FOLD_GRADIENT_RIGHT}, radial-gradient(circle at 20% 35%, rgba(255,255,255,0.12), transparent 60%)`,
+            boxShadow: "inset 14px 0 28px rgba(0,0,0,0.45)",
+          }}
         >
-          <path
-            d="M8 0 Q22 140 14 230 Q6 315 12 400"
-            stroke="var(--skin-accent-gold)"
-            strokeWidth="3"
-            fill="none"
-          />
-          <path
-            d="M16 0 Q30 140 22 230 Q14 315 20 400"
-            stroke="var(--skin-accent-gold-light)"
-            strokeWidth="1"
-            strokeDasharray="4 4"
-            fill="none"
-            opacity="0.75"
-          />
-          {/* Gold tassel knot */}
-          <circle cx="14" cy="230" r="5" fill="var(--skin-accent-gold)" />
-          <path d="M14 235 L10 254 M14 235 L14 256 M14 235 L18 254" stroke="var(--skin-accent-gold-light)" strokeWidth="1.5" />
-        </svg>
+          {/* Gold Zari Inner Trim & Tieback Curve */}
+          <svg
+            viewBox="0 0 60 400"
+            preserveAspectRatio="none"
+            className="absolute top-0 left-0 h-full w-6 sm:w-8"
+            aria-hidden="true"
+          >
+            <path
+              d="M8 0 Q22 140 14 230 Q6 315 12 400"
+              stroke="var(--skin-accent-gold)"
+              strokeWidth="3"
+              fill="none"
+            />
+            <path
+              d="M16 0 Q30 140 22 230 Q14 315 20 400"
+              stroke="var(--skin-accent-gold-light)"
+              strokeWidth="1"
+              strokeDasharray="4 4"
+              fill="none"
+              opacity="0.75"
+            />
+            <circle cx="14" cy="230" r="5" fill="var(--skin-accent-gold)" />
+            <path d="M14 235 L10 254 M14 235 L14 256 M14 235 L18 254" stroke="var(--skin-accent-gold-light)" strokeWidth="1.5" />
+          </svg>
+        </div>
       </div>
 
       {/* Scalloped Velvet Valance / Pelmet with Gold Fringe */}
