@@ -5,7 +5,6 @@ import gsap from "gsap";
 import {
   BorderBand,
   FiligreeCorner,
-  RotatingMedallion,
   TiledPatternBg,
 } from "@/components/skin/DecorativeLayer";
 import { ThemeMotif } from "@/components/skin/HinduMotifs";
@@ -17,7 +16,6 @@ export function GateOpener({
   tapSub,
   motif,
   pattern,
-  medallion,
   overlayPos,
   reducedMotion,
   onReveal,
@@ -91,11 +89,6 @@ export function GateOpener({
 
       <BorderBand position="top" />
       <BorderBand position="bottom" />
-
-      {/* Rotating code-generated mandala behind seal */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-        <RotatingMedallion config={medallion} />
-      </div>
 
       <button
         ref={sealRef}

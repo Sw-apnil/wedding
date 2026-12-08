@@ -5,7 +5,6 @@ import gsap from "gsap";
 import {
   BorderBand,
   FiligreeCorner,
-  RotatingMedallion,
   TiledPatternBg,
 } from "@/components/skin/DecorativeLayer";
 import { ThemeMotif } from "@/components/skin/HinduMotifs";
@@ -23,7 +22,6 @@ export function CurtainOpener({
   tapSub,
   motif,
   pattern,
-  medallion,
   overlayPos,
   reducedMotion,
   onReveal,
@@ -195,11 +193,6 @@ export function CurtainOpener({
       </div>
 
       <BorderBand position="bottom" />
-
-      {/* Rotating code-generated eight-point star medallion behind seal */}
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center z-10">
-        <RotatingMedallion config={medallion} />
-      </div>
 
       {/* Center Tap-to-Open Seal */}
       <button
