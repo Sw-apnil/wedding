@@ -191,7 +191,15 @@ export function WeddingInviteEngine({
 
   return (
     <div
-      className={`relative ${contained ? "min-h-[75vh]" : "min-h-screen"} w-full overflow-x-hidden flex flex-col items-center justify-center px-3 py-8 sm:py-12`}
+      className={`relative ${
+        contained
+          ? opened
+            ? "min-h-[480px]"
+            : "h-[480px] sm:h-[540px] overflow-hidden"
+          : opened
+            ? "min-h-screen"
+            : "h-screen overflow-hidden"
+      } w-full overflow-x-hidden flex flex-col items-center justify-center px-3 py-6 sm:py-10`}
       style={{ backgroundColor: "var(--skin-bg-deep)" }}
     >
       {/* Falling marigold petals after opening (hidden if prefers-reduced-motion) */}
@@ -274,7 +282,7 @@ export function WeddingInviteEngine({
             ref={sealRef}
             type="button"
             onClick={handleOpen}
-            className="relative z-10 flex flex-col items-center justify-center px-8 py-7 rounded-2xl border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
+            className="relative z-10 max-w-[85%] flex flex-col items-center justify-center px-5 py-5 sm:px-8 sm:py-7 rounded-2xl border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
             style={{
               backgroundColor: "var(--skin-bg-deep-dark)",
               borderColor: "var(--skin-accent-gold)",
@@ -282,17 +290,17 @@ export function WeddingInviteEngine({
             }}
           >
             <p
-              className="text-sm sm:text-base tracking-wide mb-3"
+              className="text-xs sm:text-base tracking-wide mb-2 sm:mb-3 text-center"
               style={{ color: "var(--skin-accent-gold-light)" }}
             >
               {t.blessing}
             </p>
-            <KalashMotif className="w-16 h-16 mb-3" />
-            <span className="font-heading text-xl sm:text-2xl text-center leading-snug">
+            <KalashMotif className="w-12 h-12 sm:w-16 sm:h-16 mb-2 sm:mb-3" />
+            <span className="font-heading text-lg sm:text-2xl text-center leading-snug">
               {t.tapPrompt}
             </span>
             <span
-              className="mt-2 text-xs uppercase tracking-[0.2em]"
+              className="mt-1.5 sm:mt-2 text-[11px] sm:text-xs uppercase tracking-[0.2em]"
               style={{ color: "var(--skin-accent-gold)" }}
             >
               {t.tapSub}
@@ -304,8 +312,8 @@ export function WeddingInviteEngine({
       {/* Main Invitation Card (Stages 3–6) */}
       <main
         ref={cardRef}
-        className={`relative z-10 w-full max-w-xl rounded-2xl border-2 shadow-2xl px-5 py-7 sm:px-9 sm:py-10 transition-opacity ${
-          opened ? "opacity-100" : "opacity-0 pointer-events-none"
+        className={`relative z-10 w-full max-w-xl rounded-2xl border-2 shadow-2xl px-4 py-6 sm:px-9 sm:py-10 transition-opacity ${
+          opened ? "opacity-100" : "absolute opacity-0 pointer-events-none"
         }`}
         style={{
           backgroundColor: "var(--skin-bg-surface)",

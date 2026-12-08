@@ -1,70 +1,39 @@
-import crypto from "node:crypto";
 import { Suspense } from "react";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { AdminClient } from "@/components/admin/AdminClient";
+import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+import { getConfiguredAdminSecret, isAdminAuthenticated } from "@/lib/admin-auth";
 import { listAllCardsForAdmin } from "@/lib/db";
 
-interface AdminPageProps {
-  searchParams: Promise<{ secret?: string }>;
-}
-
-function verifySecret(provided: string, expected: string): boolean {
-  if (!expected || !provided) return false;
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
-}
-
-async function AdminLoader({ searchParams }: AdminPageProps) {
+async function AdminLoader() {
   await connection();
-  const { secret = "" } = await searchParams;
-  const expected = process.env.ADMIN_SECRET ?? "";
 
-  if (!expected) {
+  if (!getConfiguredAdminSecret()) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[var(--skin-bg-surface)] p-6 text-center">
-        <p className="text-sm text-red-700">
-          ADMIN_SECRET is not configured in environment variables.
-        </p>
+        <div className="max-w-md rounded-2xl border border-red-300 bg-red-50 p-6 space-y-2">
+          <h1 className="font-heading text-lg text-red-900">Admin Disabled</h1>
+          <p className="text-sm text-red-800">
+            <code>ADMIN_SECRET</code> is not configured (must be at least 16 characters). Refusing to start admin routes.
+          </p>
+        </div>
       </div>
     );
   }
 
-  if (!verifySecret(secret, expected)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[var(--skin-bg-surface)] p-6">
-        <form
-          method="GET"
-          action="/admin"
-          className="w-full max-w-sm rounded-2xl border border-[var(--skin-accent-gold)] bg-[var(--skin-bg-card)] p-6 space-y-4 shadow-sm"
-        >
-          <h1 className="font-heading text-xl text-[var(--skin-bg-deep)]">
-            Admin Access
-          </h1>
-          <input
-            type="password"
-            name="secret"
-            required
-            placeholder="Enter ADMIN_SECRET"
-            className="w-full rounded-lg border border-[var(--skin-accent-gold)] bg-white px-3 py-2 text-sm"
-          />
-          <button
-            type="submit"
-            className="w-full py-2.5 rounded-lg bg-[var(--skin-bg-deep)] text-[var(--skin-bg-surface)] text-sm font-semibold cursor-pointer"
-          >
-            Unlock Admin
-          </button>
-        </form>
-      </div>
-    );
+  const hdrs = await headers();
+  const authed = await isAdminAuthenticated(hdrs.get("authorization"));
+  if (!authed) {
+    return <AdminLoginForm />;
   }
 
   const cards = await listAllCardsForAdmin();
-  return <AdminClient initialCards={cards} adminSecret={secret} />;
+  const stateKey = cards.map((c) => `${c.id}:${c.paid}`).join("|");
+  return <AdminClient key={stateKey} initialCards={cards} />;
 }
 
-export default function AdminPage({ searchParams }: AdminPageProps) {
+export default function AdminPage() {
   return (
     <Suspense
       fallback={
@@ -73,7 +42,7 @@ export default function AdminPage({ searchParams }: AdminPageProps) {
         </div>
       }
     >
-      <AdminLoader searchParams={searchParams} />
+      <AdminLoader />
     </Suspense>
   );
 }

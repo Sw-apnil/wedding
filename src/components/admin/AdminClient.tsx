@@ -2,17 +2,40 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { CardWithCounts } from "@/lib/db";
 
 interface AdminClientProps {
   initialCards: CardWithCounts[];
-  adminSecret: string;
 }
 
-export function AdminClient({ initialCards, adminSecret }: AdminClientProps) {
+export function AdminClient({ initialCards }: AdminClientProps) {
+  const router = useRouter();
   const [cards, setCards] = useState<CardWithCounts[]>(initialCards);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleRefresh = async () => {
+    setRefreshing(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/admin/cards", { cache: "no-store" });
+      if (res.ok) {
+        const data = (await res.json()) as { cards?: CardWithCounts[] };
+        if (data.cards) setCards(data.cards);
+      } else {
+        router.refresh();
+      }
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    await fetch("/api/admin/logout", { method: "POST" });
+    router.refresh();
+  };
 
   const togglePaid = async (card: CardWithCounts) => {
     setBusyId(card.id);
@@ -22,10 +45,7 @@ export function AdminClient({ initialCards, adminSecret }: AdminClientProps) {
     try {
       const res = await fetch("/api/admin/cards", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-admin-secret": adminSecret,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ cardId: card.id, paid: nextPaid }),
       });
 
@@ -47,7 +67,7 @@ export function AdminClient({ initialCards, adminSecret }: AdminClientProps) {
   return (
     <div className="min-h-screen bg-[var(--skin-bg-surface)] text-[var(--skin-text-dark)] p-4 sm:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Link href="/" className="text-xs text-[var(--skin-bg-deep)] hover:underline">
               ← Home
@@ -55,6 +75,23 @@ export function AdminClient({ initialCards, adminSecret }: AdminClientProps) {
             <h1 className="font-heading text-2xl text-[var(--skin-bg-deep)]">
               Admin — All Wedding Cards ({cards.length})
             </h1>
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={refreshing}
+              onClick={handleRefresh}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-[var(--skin-accent-gold)] bg-white cursor-pointer disabled:opacity-50"
+            >
+              {refreshing ? "Refreshing..." : "Refresh"}
+            </button>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-300 text-red-800 bg-white cursor-pointer"
+            >
+              Sign out
+            </button>
           </div>
         </div>
 

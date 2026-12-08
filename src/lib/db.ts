@@ -71,7 +71,8 @@ function readLocalStore(): LocalStore {
     }
     const raw = fs.readFileSync(LOCAL_DB_PATH, "utf8");
     return JSON.parse(raw) as LocalStore;
-  } catch {
+  } catch (err) {
+    console.error("readLocalStore error:", err);
     return { cards: [], guests: [] };
   }
 }
@@ -487,17 +488,24 @@ export async function listAllCardsForAdmin(): Promise<CardWithCounts[]> {
       });
   }
 
-  const { data: cards } = await supabase
+  const { data: cards, error: cardsErr } = await supabase
     .from("cards")
     .select("*")
     .order("created_at", { ascending: false })
     .limit(200);
 
+  if (cardsErr) {
+    throw new Error(`Failed to list cards: ${cardsErr.message}`);
+  }
   if (!cards) return [];
 
-  const { data: guests } = await supabase
+  const { data: guests, error: guestsErr } = await supabase
     .from("guests")
     .select("card_id, opened_at, rsvp");
+
+  if (guestsErr) {
+    throw new Error(`Failed to list guests: ${guestsErr.message}`);
+  }
 
   const guestList = (guests ?? []) as Pick<GuestRecord, "card_id" | "opened_at" | "rsvp">[];
 

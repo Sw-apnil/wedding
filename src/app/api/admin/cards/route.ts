@@ -1,20 +1,34 @@
-import crypto from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { adminSetCardPaid } from "@/lib/db";
+import { getConfiguredAdminSecret, isAdminAuthenticated } from "@/lib/admin-auth";
+import { adminSetCardPaid, listAllCardsForAdmin } from "@/lib/db";
 
-function isAuthorizedAdmin(provided: string, expected: string): boolean {
-  if (!expected || !provided) return false;
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  if (a.length !== b.length) return false;
-  return crypto.timingSafeEqual(a, b);
+export async function GET(req: NextRequest) {
+  if (!getConfiguredAdminSecret()) {
+    return NextResponse.json(
+      { error: "Admin routes are disabled: ADMIN_SECRET is not configured." },
+      { status: 503 }
+    );
+  }
+
+  const authed = await isAdminAuthenticated(req.headers.get("authorization"));
+  if (!authed) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const cards = await listAllCardsForAdmin();
+  return NextResponse.json({ cards });
 }
 
 export async function POST(req: NextRequest) {
-  const adminSecret = process.env.ADMIN_SECRET ?? "";
-  const provided = req.headers.get("x-admin-secret") ?? "";
+  if (!getConfiguredAdminSecret()) {
+    return NextResponse.json(
+      { error: "Admin routes are disabled: ADMIN_SECRET is not configured." },
+      { status: 503 }
+    );
+  }
 
-  if (!isAuthorizedAdmin(provided, adminSecret)) {
+  const authed = await isAdminAuthenticated(req.headers.get("authorization"));
+  if (!authed) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
