@@ -106,6 +106,8 @@ export function WeddingInviteEngine({
   );
 
   const cardRef = useRef<HTMLDivElement>(null);
+  const greetingRef = useRef<HTMLElement>(null);
+  const underlineRef = useRef<HTMLSpanElement>(null);
   const revealItemsRef = useRef<HTMLDivElement>(null);
 
   const t = COPY[lang];
@@ -128,18 +130,36 @@ export function WeddingInviteEngine({
   const handleRevealTimeline = (tl: gsap.core.Timeline) => {
     tl.fromTo(
       cardRef.current,
-      { opacity: 0, y: 18, scale: 0.98 },
+      { opacity: 0, y: 24, scale: 0.98 },
       { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "power2.out" },
       "-=0.4"
     );
+
+    if (greetingRef.current) {
+      tl.fromTo(
+        greetingRef.current,
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" },
+        "-=0.2"
+      );
+    }
+
+    if (underlineRef.current) {
+      tl.fromTo(
+        underlineRef.current,
+        { scaleX: 0 },
+        { scaleX: 1, duration: 0.5, ease: "power2.inOut" },
+        "-=0.15"
+      );
+    }
 
     if (revealItemsRef.current) {
       const children = revealItemsRef.current.querySelectorAll("[data-reveal]");
       tl.fromTo(
         children,
         { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.45, stagger: 0.1, ease: "power2.out" },
-        "-=0.25"
+        { opacity: 1, y: 0, duration: 0.42, stagger: 0.1, ease: "power2.out" },
+        "-=0.1"
       );
     }
   };
@@ -183,6 +203,7 @@ export function WeddingInviteEngine({
     medallion: theme.medallion,
     overlayPos,
     reducedMotion,
+    watermark,
     onReveal: handleRevealTimeline,
     onComplete: () => setOpened(true),
   };
@@ -229,13 +250,13 @@ export function WeddingInviteEngine({
         </div>
       )}
 
-      {/* Watermark overlay for unpaid/preview cards */}
-      {watermark && (
+      {/* Watermark overlay for opened card (strong on card body, behind z-20 guest greeting) */}
+      {watermark && opened && (
         <div
-          className={`pointer-events-none ${overlayPos} z-40 flex items-center justify-center overflow-hidden select-none`}
+          className={`pointer-events-none ${overlayPos} z-[15] flex items-center justify-center overflow-hidden select-none`}
           aria-hidden="true"
         >
-          <div className="rotate-[-32deg] text-[var(--skin-accent-gold)]/20 font-heading text-5xl sm:text-7xl tracking-[0.25em] font-bold whitespace-nowrap border-4 border-[var(--skin-accent-gold)]/20 px-8 py-3">
+          <div className="rotate-[-32deg] text-[var(--skin-accent-gold)]/22 font-heading text-5xl sm:text-7xl tracking-[0.25em] font-bold whitespace-nowrap border-4 border-[var(--skin-accent-gold)]/22 px-8 py-3">
             PREVIEW • PREVIEW
           </div>
         </div>
@@ -298,10 +319,10 @@ export function WeddingInviteEngine({
             <ThemeMotif motif={theme.motif} className="w-12 h-12" />
           </div>
 
-          {/* Personalized Guest Greeting */}
+          {/* Personalized Guest Greeting (animated first, above watermark) */}
           <section
-            data-reveal
-            className="rounded-xl border px-4 py-4"
+            ref={greetingRef}
+            className="relative z-20 rounded-xl border px-4 py-4"
             style={{
               backgroundColor: "var(--skin-bg-card)",
               borderColor: "var(--skin-accent-gold)",
@@ -311,8 +332,13 @@ export function WeddingInviteEngine({
               className="font-heading text-xl sm:text-2xl leading-relaxed"
               style={{ color: "var(--skin-bg-deep)" }}
             >
-              <span className="font-bold underline decoration-[var(--skin-accent-gold)] underline-offset-4">
+              <span className="relative inline-block font-bold pb-0.5">
                 {guest.name}
+                <span
+                  ref={underlineRef}
+                  className="absolute left-0 right-0 bottom-0 h-[2.5px] origin-left"
+                  style={{ backgroundColor: "var(--skin-accent-gold)" }}
+                />
               </span>{" "}
               {t.inviteSuffix}
             </p>

@@ -80,10 +80,27 @@
   will-change: transform;
 }
 
+@keyframes sealShimmer {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.015);
+  }
+}
+
+.animate-seal-shimmer {
+  animation: sealShimmer 3.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-petal,
   .animate-curtain-sway,
-  .animate-slow-spin {
+  .animate-slow-spin,
+  .animate-seal-shimmer {
     animation: none !important;
   }
   .animate-petal {

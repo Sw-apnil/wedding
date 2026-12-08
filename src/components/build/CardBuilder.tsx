@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { WeddingInviteEngine } from "@/components/invite/WeddingInviteEngine";
-import { ThemeMotif } from "@/components/skin/HinduMotifs";
 import { parseGuestListText } from "@/lib/guests";
 import { DEFAULT_THEME_ID, INVITE_THEMES } from "@/lib/themes";
 import { MAX_GUESTS_PER_CARD, type InviteLanguage, type WeddingCardData, type WeddingEvent } from "@/lib/types";
@@ -190,27 +189,25 @@ export function CardBuilder() {
                         : "border-[var(--skin-accent-gold)]/50 bg-white/70 hover:border-[var(--skin-accent-gold)]"
                     }`}
                   >
-                    {/* Thumbnail */}
+                    {/* Scaled-down real cover thumbnail */}
                     <div
-                      className="h-20 rounded-lg border flex flex-col items-center justify-center mb-2 relative overflow-hidden"
-                      style={
-                        {
-                          backgroundColor: t.palette.bgDeep,
-                          borderColor: t.palette.accent,
-                          "--skin-bg-deep": t.palette.bgDeep,
-                          "--skin-bg-surface": t.palette.bgSurface,
-                          "--skin-accent-gold": t.palette.accent,
-                          "--skin-accent-gold-light": t.palette.accentLight,
-                        } as React.CSSProperties
-                      }
+                      className="h-28 rounded-lg border mb-2 relative overflow-hidden pointer-events-none"
+                      style={{
+                        backgroundColor: t.palette.bgDeep,
+                        borderColor: t.palette.accent,
+                      }}
                     >
-                      <ThemeMotif motif={t.motif} className="w-9 h-9" />
-                      <span
-                        className="text-[9px] uppercase tracking-wider font-semibold mt-1"
-                        style={{ color: t.palette.accentLight }}
+                      <div
+                        className="absolute top-0 left-1/2 w-[420px] origin-top"
+                        style={{ transform: "translateX(-50%) scale(0.24)" }}
                       >
-                        {t.opener}
-                      </span>
+                        <WeddingInviteEngine
+                          card={{ ...previewCard, theme_id: t.id }}
+                          guest={previewGuest}
+                          contained={true}
+                          watermark={false}
+                        />
+                      </div>
                     </div>
                     <div className="text-sm font-semibold text-[var(--skin-text-dark)]">
                       {t.name}

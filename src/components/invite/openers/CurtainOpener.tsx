@@ -24,6 +24,7 @@ export function CurtainOpener({
   pattern,
   overlayPos,
   reducedMotion,
+  watermark = false,
   onReveal,
   onComplete,
 }: OpenerComponentProps) {
@@ -48,6 +49,7 @@ export function CurtainOpener({
       duration: 0.3,
       ease: "power2.in",
     })
+      // Depth: left and right curtains part at slightly different speeds
       .to(
         leftRef.current,
         {
@@ -55,7 +57,7 @@ export function CurtainOpener({
           scaleX: 0.55,
           skewY: 2,
           transformOrigin: "left top",
-          duration: 1.0,
+          duration: 0.92,
           ease: "power3.inOut",
         },
         "-=0.1"
@@ -67,7 +69,7 @@ export function CurtainOpener({
           scaleX: 0.55,
           skewY: -2,
           transformOrigin: "right top",
-          duration: 1.0,
+          duration: 1.15,
           ease: "power3.inOut",
         },
         "<"
@@ -194,7 +196,18 @@ export function CurtainOpener({
 
       <BorderBand position="bottom" />
 
-      {/* Center Tap-to-Open Seal */}
+      {watermark && (
+        <div
+          className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center overflow-hidden select-none"
+          aria-hidden="true"
+        >
+          <div className="rotate-[-32deg] text-[var(--skin-accent-gold)]/22 font-heading text-4xl sm:text-6xl tracking-[0.25em] font-bold whitespace-nowrap border-4 border-[var(--skin-accent-gold)]/22 px-8 py-3">
+            PREVIEW • PREVIEW
+          </div>
+        </div>
+      )}
+
+      {/* Oval Tap-to-Open Seal */}
       <button
         ref={sealRef}
         type="button"
@@ -206,6 +219,10 @@ export function CurtainOpener({
           color: "var(--skin-bg-surface)",
         }}
       >
+        <span
+          className="pointer-events-none absolute inset-1.5 rounded-full border border-[var(--skin-accent-gold-light)] animate-seal-shimmer"
+          aria-hidden="true"
+        />
         <p
           className="text-xs sm:text-sm tracking-wide mb-2 text-center"
           style={{ color: "var(--skin-accent-gold-light)" }}

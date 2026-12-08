@@ -11,7 +11,7 @@ import {
 import { ThemeMotif } from "@/components/skin/HinduMotifs";
 import type { OpenerComponentProps } from "./types";
 
-const PETAL_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+const PETAL_ANGLES = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
 export function LotusBloomOpener({
   blessing,
@@ -22,6 +22,7 @@ export function LotusBloomOpener({
   medallion,
   overlayPos,
   reducedMotion,
+  watermark = false,
   onReveal,
   onComplete,
 }: OpenerComponentProps) {
@@ -42,16 +43,16 @@ export function LotusBloomOpener({
     tl.to(sealRef.current, {
       scale: 0.78,
       opacity: 0,
-      duration: 0.28,
+      duration: 0.3,
       ease: "power2.in",
     })
       .to(
         petalsRef.current,
         {
-          scale: 2.3,
-          rotation: 28,
+          scale: 2.2,
+          rotation: 24,
           opacity: 0,
-          duration: 0.85,
+          duration: 0.95,
           ease: "power3.out",
         },
         "-=0.1"
@@ -60,10 +61,10 @@ export function LotusBloomOpener({
         backdropRef.current,
         {
           opacity: 0,
-          duration: 0.45,
+          duration: 0.55,
           ease: "power2.out",
         },
-        "-=0.45"
+        "-=0.5"
       );
 
     onReveal(tl);
@@ -93,20 +94,31 @@ export function LotusBloomOpener({
         <RotatingMedallion config={medallion} />
       </div>
 
-      {/* Geometric Blooming Lotus Petals */}
+      {watermark && (
+        <div
+          className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center overflow-hidden select-none"
+          aria-hidden="true"
+        >
+          <div className="rotate-[-32deg] text-[var(--skin-accent-gold)]/22 font-heading text-4xl sm:text-6xl tracking-[0.25em] font-bold whitespace-nowrap border-4 border-[var(--skin-accent-gold)]/22 px-8 py-3">
+            PREVIEW • PREVIEW
+          </div>
+        </div>
+      )}
+
+      {/* Symmetric, fully visible radial lotus petal ring around the circular medallion */}
       <div
         ref={petalsRef}
-        className="pointer-events-none relative w-72 h-72 sm:w-96 sm:h-96 flex items-center justify-center z-10"
+        className="pointer-events-none relative w-[310px] h-[310px] sm:w-[370px] sm:h-[370px] flex items-center justify-center z-[16]"
         aria-hidden="true"
       >
-        <svg viewBox="0 0 240 240" className="w-full h-full">
+        <svg viewBox="0 0 320 320" className="w-full h-full">
           {PETAL_ANGLES.map((deg) => (
-            <g key={deg} transform={`rotate(${deg} 120 120)`}>
+            <g key={deg} transform={`rotate(${deg} 160 160)`}>
               <path
-                d="M120 12 C142 52, 142 96, 120 116 C98 96, 98 52, 120 12Z"
+                d="M160 10 C176 46, 176 82, 160 102 C144 82, 144 46, 160 10Z"
                 fill="var(--skin-bg-deep-dark)"
                 stroke="var(--skin-accent-gold)"
-                strokeWidth="1.6"
+                strokeWidth="1.5"
                 opacity="0.92"
               />
             </g>
@@ -114,30 +126,34 @@ export function LotusBloomOpener({
         </svg>
       </div>
 
-      {/* Center Tap-to-Open Seal */}
+      {/* Circular Lotus Medallion Seal */}
       <button
         ref={sealRef}
         type="button"
         onClick={handleTap}
-        className="absolute z-10 max-w-[82%] flex flex-col items-center justify-center px-5 py-5 sm:px-8 sm:py-7 rounded-2xl border-2 shadow-2xl cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
+        className="absolute z-20 w-[232px] h-[232px] sm:w-[264px] sm:h-[264px] rounded-full border-2 flex flex-col items-center justify-center px-5 text-center cursor-pointer transition-transform active:scale-95 focus:outline-none focus-visible:ring-4 focus-visible:ring-[var(--skin-accent-gold)]"
         style={{
           backgroundColor: "var(--skin-bg-deep-dark)",
           borderColor: "var(--skin-accent-gold)",
           color: "var(--skin-bg-surface)",
         }}
       >
+        <span
+          className="pointer-events-none absolute inset-2 rounded-full border border-[var(--skin-accent-gold-light)] animate-seal-shimmer"
+          aria-hidden="true"
+        />
         <p
-          className="text-xs sm:text-base tracking-wide mb-2 text-center"
+          className="text-[11px] sm:text-xs tracking-wide mb-1.5"
           style={{ color: "var(--skin-accent-gold-light)" }}
         >
           {blessing}
         </p>
-        <ThemeMotif motif={motif} className="w-12 h-12 sm:w-16 sm:h-16 mb-2" />
-        <span className="font-heading text-lg sm:text-2xl text-center leading-snug">
+        <ThemeMotif motif={motif} className="w-10 h-10 sm:w-12 sm:h-12 mb-1.5" />
+        <span className="font-heading text-sm sm:text-base leading-snug px-2">
           {tapPrompt}
         </span>
         <span
-          className="mt-1.5 text-[11px] sm:text-xs uppercase tracking-[0.2em]"
+          className="mt-1 text-[10px] sm:text-xs uppercase tracking-[0.2em]"
           style={{ color: "var(--skin-accent-gold)" }}
         >
           {tapSub}

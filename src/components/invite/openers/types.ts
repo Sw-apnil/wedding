@@ -13,6 +13,7 @@ export interface OpenerComponentProps {
   medallion: MandalaConfig;
   overlayPos: string;
   reducedMotion: boolean;
+  watermark?: boolean;
   onReveal: (tl: gsap.core.Timeline) => void;
   onComplete: () => void;
 }
