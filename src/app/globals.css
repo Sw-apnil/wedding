@@ -1,26 +1,60 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --skin-bg-deep: #7A0F1B;
+  --skin-bg-deep-dark: #570912;
+  --skin-bg-surface: #FFF6E5;
+  --skin-bg-card: #FFFDF8;
+  --skin-accent-gold: #D4A24C;
+  --skin-accent-gold-light: #E8C57B;
+  --skin-text-dark: #3A0A10;
+  --skin-text-muted: #6E3238;
+  --skin-border-gold: #D4A24C;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-heading), Georgia, serif;
+  --font-body: var(--font-body), Georgia, serif;
+  --color-deep-red: var(--skin-bg-deep);
+  --color-gold: var(--skin-accent-gold);
+  --color-cream: var(--skin-bg-surface);
+  --color-ink: var(--skin-text-dark);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+.font-heading {
+  font-family: var(--font-heading), Georgia, serif;
+}
+
+.font-body {
+  font-family: var(--font-body), Georgia, serif;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.9;
+  }
+  85% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--petal-drift, 24px), 105vh, 0) rotate(var(--petal-rot, 240deg));
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+.animate-petal {
+  animation: petalFall var(--petal-duration, 7s) linear infinite;
+  animation-delay: var(--petal-delay, 0s);
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-petal {
+    animation: none !important;
+    display: none !important;
+  }
 }
