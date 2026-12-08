@@ -17,6 +17,7 @@ interface WeddingInviteEngineProps {
   card: WeddingCardData;
   guest: GuestInviteData;
   watermark?: boolean;
+  contained?: boolean;
   onRsvp?: (rsvp: "yes" | "no", headCount: number) => Promise<void> | void;
 }
 
@@ -82,6 +83,7 @@ export function WeddingInviteEngine({
   card,
   guest,
   watermark = false,
+  contained = false,
   onRsvp,
 }: WeddingInviteEngineProps) {
   const [lang, setLang] = useState<InviteLanguage>(card.language || "hi");
@@ -185,15 +187,17 @@ export function WeddingInviteEngine({
     }
   };
 
+  const overlayPos = contained ? "absolute inset-0" : "fixed inset-0";
+
   return (
     <div
-      className="relative min-h-screen w-full overflow-x-hidden flex flex-col items-center justify-center px-3 py-8 sm:py-12"
+      className={`relative ${contained ? "min-h-[75vh]" : "min-h-screen"} w-full overflow-x-hidden flex flex-col items-center justify-center px-3 py-8 sm:py-12`}
       style={{ backgroundColor: "var(--skin-bg-deep)" }}
     >
       {/* Falling marigold petals after opening (hidden if prefers-reduced-motion) */}
       {opened && !reducedMotion && (
         <div
-          className="pointer-events-none fixed inset-0 overflow-hidden z-20"
+          className={`pointer-events-none ${overlayPos} overflow-hidden z-20`}
           aria-hidden="true"
         >
           {PETAL_CONFIG.map((p, idx) => (
@@ -219,7 +223,7 @@ export function WeddingInviteEngine({
       {/* Watermark overlay for unpaid/preview cards */}
       {watermark && (
         <div
-          className="pointer-events-none fixed inset-0 z-40 flex items-center justify-center overflow-hidden select-none"
+          className={`pointer-events-none ${overlayPos} z-40 flex items-center justify-center overflow-hidden select-none`}
           aria-hidden="true"
         >
           <div className="rotate-[-32deg] text-[var(--skin-accent-gold)]/20 font-heading text-5xl sm:text-7xl tracking-[0.25em] font-bold whitespace-nowrap border-4 border-[var(--skin-accent-gold)]/20 px-8 py-3">
@@ -230,7 +234,7 @@ export function WeddingInviteEngine({
 
       {/* Ornate Gate Overlay (Stage 1 & 2) */}
       {!opened && (
-        <div className="fixed inset-0 z-30 flex items-center justify-center overflow-hidden">
+        <div className={`${overlayPos} z-30 flex items-center justify-center overflow-hidden`}>
           {/* Left Gate Door */}
           <div
             ref={gateLeftRef}
