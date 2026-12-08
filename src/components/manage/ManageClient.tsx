@@ -2,9 +2,38 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { CardRecord, GuestRecord } from "@/lib/db";
 import { buildWhatsAppShareUrl } from "@/lib/guests";
 import { MAX_GUESTS_PER_CARD, type InviteLanguage, type WeddingEvent } from "@/lib/types";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: {
+      key: string;
+      amount: number;
+      currency: string;
+      name: string;
+      description: string;
+      order_id: string;
+      handler: () => void;
+      theme?: { color?: string };
+    }) => { open: () => void };
+  }
+}
+
+function loadRazorpayScript(): Promise<boolean> {
+  if (typeof window !== "undefined" && window.Razorpay) {
+    return Promise.resolve(true);
+  }
+  return new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.body.appendChild(script);
+  });
+}
 
 interface ManageClientProps {
   initialCard: CardRecord;
@@ -17,10 +46,13 @@ export function ManageClient({
   initialGuests,
   priceDisplay,
 }: ManageClientProps) {
+  const router = useRouter();
   const [card, setCard] = useState<CardRecord>(initialCard);
   const [guests, setGuests] = useState<GuestRecord[]>(initialGuests);
   const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const [copiedAll, setCopiedAll] = useState(false);
+  const [payState, setPayState] = useState<"idle" | "loading" | "waiting" | "error">("idle");
+  const [payError, setPayError] = useState<string | null>(null);
 
   // Edit card state
   const [showEdit, setShowEdit] = useState(false);
@@ -65,6 +97,65 @@ export function ManageClient({
     await navigator.clipboard.writeText(lines);
     setCopiedAll(true);
     setTimeout(() => setCopiedAll(false), 2000);
+  };
+
+  const handleUnlockPay = async () => {
+    setPayState("loading");
+    setPayError(null);
+    try {
+      const loaded = await loadRazorpayScript();
+      if (!loaded || !window.Razorpay) {
+        setPayError("Could not load Razorpay checkout. Please try again.");
+        setPayState("error");
+        return;
+      }
+
+      const res = await fetch("/api/pay/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ hostToken: card.host_token }),
+      });
+      const data = (await res.json()) as {
+        orderId?: string;
+        amount?: number;
+        currency?: string;
+        keyId?: string;
+        error?: string;
+      };
+
+      if (!res.ok || !data.orderId || !data.keyId) {
+        setPayError(data.error || "Failed to start payment.");
+        setPayState("error");
+        return;
+      }
+
+      const rzp = new window.Razorpay({
+        key: data.keyId,
+        amount: data.amount ?? 100000,
+        currency: data.currency ?? "INR",
+        name: "Shubh Nimantran",
+        description: `${card.groom} & ${card.bride} — Wedding Invite Unlock`,
+        order_id: data.orderId,
+        theme: { color: "#7A0F1B" },
+        handler: () => {
+          // Never trust browser callback to set paid; wait for webhook confirmation.
+          setPayState("waiting");
+          let attempts = 0;
+          const timer = setInterval(() => {
+            attempts += 1;
+            router.refresh();
+            if (attempts >= 8) {
+              clearInterval(timer);
+            }
+          }, 2500);
+        },
+      });
+      rzp.open();
+      setPayState("idle");
+    } catch {
+      setPayError("Network error while starting payment.");
+      setPayState("error");
+    }
   };
 
   const handleSaveEdit = async (e: React.FormEvent) => {
@@ -158,15 +249,25 @@ export function ManageClient({
                 Guest links are currently disabled and preview cards carry a watermark. Pay {priceDisplay} once to remove the watermark and activate all WhatsApp links.
               </p>
             </div>
-            <div id="paywall-cta-slot" className="shrink-0">
+            <div id="paywall-cta-slot" className="shrink-0 flex flex-col items-end gap-1.5">
               <button
                 type="button"
-                disabled
-                title="Payment checkout will be enabled in Stage 3"
-                className="px-6 py-3 rounded-xl font-semibold text-sm bg-[var(--skin-bg-deep)] text-[var(--skin-bg-surface)] opacity-75 cursor-not-allowed"
+                disabled={payState === "loading" || payState === "waiting"}
+                onClick={handleUnlockPay}
+                className="px-6 py-3 rounded-xl font-semibold text-sm bg-[var(--skin-bg-deep)] text-[var(--skin-bg-surface)] hover:opacity-95 disabled:opacity-60 cursor-pointer"
               >
-                Unlock for {priceDisplay}
+                {payState === "loading"
+                  ? "Opening Checkout..."
+                  : payState === "waiting"
+                    ? "Confirming Payment..."
+                    : `Unlock for ${priceDisplay}`}
               </button>
+              {payState === "waiting" && (
+                <p className="text-xs text-amber-900">
+                  Payment received! Waiting for webhook confirmation...
+                </p>
+              )}
+              {payError && <p className="text-xs text-red-700">{payError}</p>}
             </div>
           </div>
         )}
