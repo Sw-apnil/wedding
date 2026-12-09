@@ -5,6 +5,7 @@ import path from "node:path";
 import type { InviteLanguage, WeddingEvent } from "./types";
 import { MAX_GUESTS_PER_CARD } from "./types";
 import { DEFAULT_THEME_ID } from "./themes";
+import { isFreeLaunchActive } from "./promo";
 
 export interface CardRecord {
   id: string;
@@ -103,6 +104,7 @@ export async function createCardWithGuests(input: {
 
   const hostToken = randomSlug(24);
   const themeId = input.theme_id || DEFAULT_THEME_ID;
+  const initialPaid = isFreeLaunchActive();
   const supabase = getSupabaseAdmin();
 
   if (!supabase) {
@@ -117,7 +119,7 @@ export async function createCardWithGuests(input: {
       language: input.language,
       theme_id: themeId,
       events: input.events,
-      paid: false,
+      paid: initialPaid,
       razorpay_order_id: null,
       razorpay_payment_id: null,
       created_at: new Date().toISOString(),
@@ -149,7 +151,7 @@ export async function createCardWithGuests(input: {
       language: input.language,
       theme_id: themeId,
       events: input.events,
-      paid: false,
+      paid: initialPaid,
     })
     .select("*")
     .single();

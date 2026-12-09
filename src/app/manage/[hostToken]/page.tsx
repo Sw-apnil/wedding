@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { ManageClient } from "@/components/manage/ManageClient";
 import { getCardByHostToken } from "@/lib/db";
+import { isFreeLaunchActive } from "@/lib/promo";
 
 interface PageProps {
   params: Promise<{ hostToken: string }>;
@@ -19,12 +20,14 @@ async function ManageLoader({ params }: PageProps) {
 
   const pricePaise = Number(process.env.CARD_PRICE_PAISE || 100000);
   const priceDisplay = `₹${(pricePaise / 100).toLocaleString("en-IN")}`;
+  const freePromo = isFreeLaunchActive();
 
   return (
     <ManageClient
-      initialCard={found.card}
+      initialCard={{ ...found.card, paid: found.card.paid || freePromo }}
       initialGuests={found.guests}
       priceDisplay={priceDisplay}
+      freePromoActive={freePromo}
     />
   );
 }

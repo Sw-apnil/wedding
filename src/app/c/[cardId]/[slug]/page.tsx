@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { GuestCardClient } from "@/components/invite/GuestCardClient";
 import { getGuestByCardAndSlug, markGuestOpened } from "@/lib/db";
+import { isFreeLaunchActive } from "@/lib/promo";
 
 interface PageProps {
   params: Promise<{ cardId: string; slug: string }>;
@@ -73,7 +74,7 @@ async function GuestCardLoader({ params }: PageProps) {
         language: found.card.language,
         theme_id: found.card.theme_id,
         events: found.card.events,
-        paid: found.card.paid,
+        paid: found.card.paid || isFreeLaunchActive(),
       }}
       guest={{
         slug: found.guest.slug,

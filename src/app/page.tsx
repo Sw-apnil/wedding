@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { DiyaMotif, GoldDivider, KalashMotif } from "@/components/skin/HinduMotifs";
+import { FREE_PROMO_LABEL, isFreeLaunchActive } from "@/lib/promo";
 
 export default function HomePage() {
+  const freeActive = isFreeLaunchActive();
   return (
     <div
       className="min-h-screen flex flex-col justify-between"
@@ -58,7 +60,7 @@ export default function HomePage() {
             href="/build"
             className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-semibold text-base bg-[var(--skin-accent-gold)] text-[var(--skin-text-dark)] shadow-lg hover:opacity-95 transition-opacity"
           >
-            Build yours — ₹1,000 / wedding
+            {freeActive ? `Build yours — ${FREE_PROMO_LABEL}` : "Build yours — ₹1,000 / wedding"}
           </Link>
           <Link
             href="/demo"
@@ -67,6 +69,11 @@ export default function HomePage() {
             Open Live Demo →
           </Link>
         </div>
+        {freeActive && (
+          <p className="text-xs sm:text-sm text-[var(--skin-accent-gold-light)]">
+            Launch Offer: Create &amp; share up to 150 personal guest links for free till 15 Dec 2026 (Reg. ₹1,000)
+          </p>
+        )}
 
         <div className="flex justify-center pt-4">
           <GoldDivider className="w-56 h-6" />

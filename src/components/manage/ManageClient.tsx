@@ -39,12 +39,14 @@ interface ManageClientProps {
   initialCard: CardRecord;
   initialGuests: GuestRecord[];
   priceDisplay: string;
+  freePromoActive?: boolean;
 }
 
 export function ManageClient({
   initialCard,
   initialGuests,
   priceDisplay,
+  freePromoActive = false,
 }: ManageClientProps) {
   const router = useRouter();
   const [card, setCard] = useState<CardRecord>(initialCard);
@@ -217,7 +219,11 @@ export function ManageClient({
                   : "bg-amber-300 text-[var(--skin-text-dark)]"
               }`}
             >
-              {card.paid ? "PAID • LINKS LIVE" : "PREVIEW MODE (UNPAID)"}
+              {card.paid
+                ? freePromoActive
+                  ? "FREE TILL 15 DEC 2026 • LIVE"
+                  : "PAID • LINKS LIVE"
+                : "PREVIEW MODE (UNPAID)"}
             </span>
           </div>
         </div>
@@ -237,6 +243,15 @@ export function ManageClient({
             {showEdit ? "Close Editor" : "Edit Card / Add Guests"}
           </button>
         </div>
+
+        {/* Free Promo Banner */}
+        {freePromoActive && (
+          <div className="rounded-2xl border border-emerald-400 bg-emerald-50 px-5 py-4 flex flex-wrap items-center justify-between gap-2 text-sm text-emerald-950">
+            <span>
+              <strong>Launch Offer — Free till 15 Dec 2026:</strong> All {guests.length} personal guest links are unlocked with no watermark. Share them directly on WhatsApp!
+            </span>
+          </div>
+        )}
 
         {/* Paywall Banner */}
         {!card.paid && (

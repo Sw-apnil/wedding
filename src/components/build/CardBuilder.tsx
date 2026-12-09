@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { WeddingInviteEngine } from "@/components/invite/WeddingInviteEngine";
 import { parseGuestListText } from "@/lib/guests";
+import { FREE_PROMO_LABEL, isFreeLaunchActive } from "@/lib/promo";
 import { DEFAULT_THEME_ID, INVITE_THEMES } from "@/lib/themes";
 import { MAX_GUESTS_PER_CARD, type InviteLanguage, type WeddingCardData, type WeddingEvent } from "@/lib/types";
 
@@ -42,6 +43,7 @@ export function CardBuilder() {
   const [error, setError] = useState<string | null>(null);
   const [showMobilePreview, setShowMobilePreview] = useState(false);
 
+  const freeActive = isFreeLaunchActive();
   const parsedGuests = useMemo(() => parseGuestListText(guestListText), [guestListText]);
 
   const previewCard: WeddingCardData = useMemo(
@@ -54,9 +56,9 @@ export function CardBuilder() {
       language,
       theme_id: themeId,
       events,
-      paid: false,
+      paid: freeActive,
     }),
-    [groom, bride, groomFamily, brideFamily, language, themeId, events]
+    [groom, bride, groomFamily, brideFamily, language, themeId, events, freeActive]
   );
 
   const previewGuest = useMemo(
@@ -146,8 +148,10 @@ export function CardBuilder() {
           >
             {showMobilePreview ? "Edit Form" : "Live Preview"}
           </button>
-          <span className="text-xs opacity-80 hidden sm:inline">
-            Free Watermarked Preview • ₹1,000 to unlock links
+          <span className="text-xs opacity-90 hidden sm:inline">
+            {freeActive
+              ? `${FREE_PROMO_LABEL} • All guest links unlocked`
+              : "Free Watermarked Preview • ₹1,000 to unlock links"}
           </span>
         </div>
       </header>
@@ -436,7 +440,10 @@ export function CardBuilder() {
         >
           <div className="sticky top-4 rounded-2xl overflow-hidden border-2 border-[var(--skin-accent-gold)] shadow-lg">
             <div className="bg-[var(--skin-bg-deep-dark)] text-[var(--skin-accent-gold-light)] text-xs px-4 py-2 flex items-center justify-between">
-              <span>Live Watermarked Preview (First Guest: {previewGuest.name})</span>
+              <span>
+                {freeActive ? "Live Preview" : "Live Watermarked Preview"} (First Guest:{" "}
+                {previewGuest.name})
+              </span>
               <span>Tap seal to test</span>
             </div>
             <div className="max-h-[82vh] overflow-y-auto">
@@ -444,7 +451,7 @@ export function CardBuilder() {
                 key={`${themeId}-${language}`}
                 card={previewCard}
                 guest={previewGuest}
-                watermark={true}
+                watermark={!freeActive}
                 contained={true}
               />
             </div>
