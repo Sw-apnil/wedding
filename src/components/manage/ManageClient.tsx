@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { CardRecord, GuestRecord } from "@/lib/db";
@@ -68,7 +68,11 @@ export function ManageClient({
   const [savingEdit, setSavingEdit] = useState(false);
   const [editMsg, setEditMsg] = useState<string | null>(null);
 
-  const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const origin = useSyncExternalStore(
+    () => () => {},
+    () => window.location.origin,
+    () => process.env.NEXT_PUBLIC_SITE_URL || ""
+  );
 
   const stats = useMemo(() => {
     const opened = guests.filter((g) => Boolean(g.opened_at)).length;
