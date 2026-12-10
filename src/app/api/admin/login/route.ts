@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = (await req.json()) as { secret?: string };
-    const provided = body.secret ?? "";
+    const provided = (body.secret ?? "").trim();
 
     if (!verifyAdminSecret(provided)) {
       return NextResponse.json({ error: "Invalid admin secret." }, { status: 401 });

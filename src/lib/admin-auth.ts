@@ -5,8 +5,8 @@ export const ADMIN_COOKIE_NAME = "shubh_admin_session";
 const MIN_ADMIN_SECRET_LEN = 16;
 
 export function getConfiguredAdminSecret(): string | null {
-  const secret = process.env.ADMIN_SECRET;
-  if (!secret || secret.trim().length < MIN_ADMIN_SECRET_LEN) {
+  const secret = process.env.ADMIN_SECRET?.trim();
+  if (!secret || secret.length < MIN_ADMIN_SECRET_LEN) {
     return null;
   }
   return secret;
